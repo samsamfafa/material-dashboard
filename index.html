@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리 시황 대시보드</title>
+<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리·베어링 시황 대시보드</title>
 <style>
         /* =========================================================================
            1. 디자인 토큰 및 기본 레이아웃 설정 (모바일/PC 반응형 & 깨짐 방지)
@@ -967,7 +967,7 @@
                             종합 자재·원자재 실시간 시황판
                             <span class="live-pill"><span class="live-dot"></span> LIVE 2026.12</span>
                         </h1>
-                        <p>비철금속 · 전선 · 반도체 · 유가/나프타/유화 · 고무 · 제지/펄프 · 유리/창호 · 건설자재 통합 모니터</p>
+                        <p>비철금속 · 전선 · 반도체 · 유가/나프타/유화 · 고무 · 제지/펄프 · 유리/창호 · 베어링 · 건설자재 통합 모니터</p>
                     </div>
                 </div>
 
@@ -999,12 +999,13 @@
                     <button class="nav-tab" onclick="scrollToSection('sec-rubber', this)">🛞 고무(천연·합성) (4)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-paper', this)">📄 제지·펄프·목재 (5)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-glass', this)">🪟 유리·창호자재 (5)</button>
+                    <button class="nav-tab" onclick="scrollToSection('sec-bearing', this)">⚙️ 베어링·구동부품 (5)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-construction', this)">🏗️ 건설·철강자재 (6)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-calculator', this)">🧮 발주 원가 계산기</button>
                 </div>
                 <div class="search-box">
                     <span class="search-icon">🔍</span>
-                    <input type="text" id="search-input" placeholder="품목명·기호 검색 (예: 구리, 나프타, 유리, 고무)" oninput="handleSearch()">
+                    <input type="text" id="search-input" placeholder="품목명·기호 검색 (예: 구리, 나프타, 유리, 베어링)" oninput="handleSearch()">
                 </div>
             </div>
         </div>
@@ -1264,7 +1265,35 @@
             </div>
         </section>
 
-        <!-- 섹션 8: 국내 건설·철강자재 -->
+        <!-- 섹션 8: 베어링·정밀구동부품 -->
+        <section class="card section-block" id="sec-bearing">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <div class="card-title-row">
+                        <span class="cat-badge" style="background:#f3e8ff; color:#6b21a8;">베어링강(SUJ2) · 국내 MRO 유통 기준</span>
+                        <h2 class="card-title">⚙️ 베어링·정밀구동부품 세부 시황</h2>
+                    </div>
+                    <p class="card-desc">고탄소 크롬 베어링강(SUJ2) 원소재 시세 및 산업·설비·자동차용 대표 규격 베어링·리니어 가이드 유통 단가</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>품목명 (대표규격)</th>
+                            <th>기준 시세</th>
+                            <th>단위</th>
+                            <th>전월 대비</th>
+                            <th>환산 단가 (원)</th>
+                            <th>원재료 연동 및 납기·수급 동향</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bearing-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 섹션 9: 국내 건설·철강자재 -->
         <section class="card section-block" id="sec-construction">
             <div class="card-header">
                 <div class="card-title-group">
@@ -1278,12 +1307,12 @@
             <div class="const-grid" id="construction-cards-grid"></div>
         </section>
 
-        <!-- 섹션 9: 통합 발주 원가·견적 계산기 -->
+        <!-- 섹션 10: 통합 발주 원가·견적 계산기 -->
         <section class="card section-block" id="sec-calculator">
             <div class="card-header">
                 <div class="card-title-group">
                     <div class="card-title-row">
-                        <span class="cat-badge" style="background:#dbeafe; color:#1d4ed8;">45개 전 품목 지원</span>
+                        <span class="cat-badge" style="background:#dbeafe; color:#1d4ed8;">50개 전 품목 지원</span>
                         <h2 class="card-title">🧮 실시간 발주 원가·단가 시뮬레이터</h2>
                     </div>
                     <p class="card-desc">품목과 발주 수량, 가공비/물류비 할증률(%)을 입력하면 현재 환율 기준 예상 매입 금액을 즉시 산출합니다.</p>
@@ -1314,12 +1343,12 @@
 
             <div class="calc-result-box">
                 <div>
-                    <div style="font-size: 12.5px; color: #94a3b8; margin-bottom: 4px;" id="calc-breakdown-text">구리 (전기동) · 기준단가 17,502,771원/톤 × 10.00톤 (할증 +5%)</div>
-                    <div class="calc-res-main" id="calc-total-krw">183,779,096 원</div>
+                    <div style="font-size: 12.5px; color: #94a3b8; margin-bottom: 4px;" id="calc-breakdown-text">구리 (전기동) · 기준단가 17,442,997원/톤 × 10.00톤 (할증 +5%)</div>
+                    <div class="calc-res-main" id="calc-total-krw">183,151,469 원</div>
                 </div>
                 <div style="text-align: right;">
                     <div style="font-size: 12px; color: #94a3b8;">외화 환산 예상액 (USD 기준)</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #f8fafc;" id="calc-total-usd">$128,516.85</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #f8fafc;" id="calc-total-usd">$128,077.95</div>
                     <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px;">부가세(VAT 10%) 별도 기준</div>
                 </div>
             </div>
@@ -1398,10 +1427,10 @@
     
 
 
-<script>window.__PRESET_STATE__ = {"fxUsd":1430,"fxCny":198,"prices":{"CU":12239.7,"AL":2980,"ZN":3503.5,"PB":1885.7,"NI":15160,"SN":41985.9,"DRAM":4.85,"NAND":3.42,"WAFER":118,"SOLDER":48.63,"SEMI-GAS":106.4,"DUBAI":85.34,"BRENT":90.08,"WTI":82.29,"NAPHTHA":737.33,"ETHYLENE":1130,"PROPYLENE":918.7,"PE":8677,"PP":9268,"PVC":5024,"METHANOL":3635.6,"TSR20":1944.7,"RSS3":2380,"SBR":1616.1,"BR":1739.1,"SBHK":785,"PULP-CN":4496,"PAPER-KR":1480,"KRAFT-BOX":690,"LUMBER":550.48,"CABLE-CV":16800,"CABLE-HV":24500,"CABLE-HFIX":620,"CABLE-BUS":18900,"REBAR":792000,"HBEAM":1040000,"CEMENT":112000,"REMICON":93700,"PHC":42500,"GI-SHEET":1165000,"GLASS-FLOAT":14500,"GLASS-LOWE":43800,"GLASS-TEMP":29500,"GLASS-SOLAR":3.15,"SODA-ASH":268}};</script>
+<script>window.__PRESET_STATE__ = {"fxUsd":1430,"fxCny":198,"prices":{"CU":12197.9,"AL":2982.3,"ZN":3500.3,"PB":1884.6,"NI":15160,"SN":41971.9,"DRAM":4.85,"NAND":3.42,"WAFER":118,"SOLDER":48.5,"SEMI-GAS":106.4,"DUBAI":85.34,"BRENT":90.08,"WTI":82.33,"NAPHTHA":737.33,"ETHYLENE":1130,"PROPYLENE":920,"PE":8682,"PP":9268,"PVC":5012.1,"METHANOL":3637,"TSR20":1940.7,"RSS3":2380,"SBR":1617.9,"BR":1741.1,"SBHK":785,"KRAFT":4496,"PAPER-KR":965,"OCC-BOX":540,"LUMBER":550.5,"CABLE-CV":16800,"CABLE-HV":24500,"CABLE-HFIX":620,"CABLE-BUS":18900,"BRG-STEEL":1485000,"BRG-6205":3450,"BRG-TAPER":18900,"BRG-SPHERE":84500,"BRG-LM":76000,"REBAR":792000,"HBEAM":1040000,"CEMENT":112000,"REMICON":93700,"PHC":42500,"GI-SHEET":1165000,"GLASS-FLOAT":14500,"GLASS-LOWE":43800,"GLASS-TEMP":29500,"GLASS-SOLAR":3.15,"SODA-ASH":268}};</script>
 <script id="app-main-script">
         // =========================================================================
-        // 1. 초기 기준 데이터 (2026년 12월 기준 8대 산업군 45개 세부 품목)
+        // 1. 초기 기준 데이터 (2026년 12월 기준 9대 산업군 50개 세부 품목)
         // =========================================================================
         const DEFAULT_DATA = {
             fxUsd: 1430,
@@ -1461,14 +1490,14 @@
 
             // 6) 제지·펄프·목재
             paper: [
-                { id: 'SBHK', code: 'SBHK', cat: '제지·펄프', name: '미국 남부산 활엽수 펄프 (SBHK)', price: 785.0, currency: 'USD', unit: '톤', monthPct: 4.7, note: '글로벌 펄프 메이커의 연이은 판가 인상으로 연중 최고치($785/t) 도달', history: [715, 725, 735, 745, 755, 760, 768, 774, 779, 782, 785] },
-                { id: 'PULP-CN', code: 'BKP', cat: '제지·펄프', name: '표백 크라프트 펄프 (중국 선물지표)', price: 4496.0, currency: 'CNY', unit: '톤', monthPct: 1.9, note: '아시아 제지사 원가 부담 가중 속 선물 지표도 4,500위안 선 근접', history: [4320, 4350, 4380, 4410, 4430, 4425, 4445, 4465, 4480, 4490, 4496] },
-                { id: 'PAPER-KR', code: 'PRINT', cat: '제지·펄프', name: '국내 인쇄용지·백판지 (고시 기준가)', price: 1480.0, currency: 'USD', unit: '톤', monthPct: 6.5, note: '펄프 급등 및 고환율 직격탄으로 국내 주요 제지사 약 8~10% 단가 인상 단행', history: [1360, 1370, 1380, 1395, 1410, 1430, 1450, 1465, 1472, 1476, 1480] },
-                { id: 'KRAFT-BOX', code: 'OCC', cat: '제지·펄프', name: '골판지 원지·택배상자 (국내 유통)', price: 690.0, currency: 'USD', unit: '톤', monthPct: 1.5, note: '연말 물동량 증가와 폐지(OCC)·에너지 비용 상승으로 강보합세 유지', history: [670, 672, 675, 678, 680, 682, 684, 686, 688, 689, 690] },
-                { id: 'LUMBER', code: 'LUMBER', cat: '목재·합판', name: '국제 원목·제재목 (CME Lumber)', price: 550.48, currency: 'USD', unit: 'MBF', monthPct: -1.1, note: '북미·국내 주택 착공 둔화로 $550 선에서 박스권 횡보, 합판·MDF 국내가 보합', history: [565, 562, 558, 555, 553, 551, 549, 550, 551, 550.8, 550.48] }
+                { id: 'SBHK', code: 'SBHK', cat: '제지·펄프', name: '미국 남부산 활엽수 펄프 (SBHK)', price: 785.0, currency: 'USD', unit: '톤', monthPct: 4.7, note: '글로벌 펄프 설비 정기보수 및 해상운임 상승으로 연중 최고치 경신, 제지 원가 압박', history: [710, 722, 735, 748, 755, 760, 768, 774, 779, 782, 785] },
+                { id: 'KRAFT', code: 'UKP', cat: '제지·펄프', name: '크라프트 펄프 지표 (중국 선물/현물)', price: 4496.0, currency: 'CNY', unit: '톤', monthPct: 2.1, note: '포장용 크라프트지 및 산업용 특수지 수요 회복세와 펄프 강세 반영해 강보합', history: [4310, 4340, 4375, 4410, 4430, 4425, 4445, 4462, 4478, 4488, 4496] },
+                { id: 'PAPER-KR', code: 'WF-PAPER', cat: '제지·펄프', name: '국내 인쇄용지·백판지 (고시가 지표)', price: 965.0, currency: 'USD', unit: '톤', monthPct: 5.2, note: '국제 펄프가 급등 및 고환율 부담 누적으로 국내 제지업계 약 10% 안팎 단가 인상 추진', history: [890, 895, 905, 915, 925, 935, 945, 952, 958, 962, 965] },
+                { id: 'OCC-BOX', code: 'OCC', cat: '제지·펄프', name: '골판지 원지·택배상자용 원료', price: 540.0, currency: 'USD', unit: '톤', monthPct: 1.5, note: '연말 물동량 증가로 골판지 원지 수급 견조, 국산 폐지(OCC) 단가는 보합권 유지', history: [522, 525, 528, 530, 532, 534, 535, 537, 538, 539, 540] },
+                { id: 'LUMBER', code: 'LUMBER', cat: '제지·펄프', name: '국제 원목·제재목 (CME Lumber)', price: 550.5, currency: 'USD', unit: 'MBF', monthPct: -0.9, note: '북미·국내 건설 착공 둔화로 제재목·합판·MDF 시세는 큰 변동 없이 약보합 안정세', history: [568, 565, 562, 560, 558, 556, 555, 553, 552, 551, 550.5] }
             ],
 
-            // 7) 유리·창호·건축마감재 (신설 섹션)
+            // 7) 유리·창호·건축마감재
             glass: [
                 { id: 'GLASS-FLOAT', code: 'FLOAT', cat: '유리·창호', name: '건축용 투명 판유리 (플로트 6mm 기준)', priceKrw: 14500, unit: '㎡', monthPct: 3.6, note: '용해로 가동용 산업용 LNG·전력 원가 및 소다회 단가 반영으로 건축마감재 지수 상승 주도', history: [13700, 13800, 13900, 14050, 14150, 14250, 14320, 14380, 14420, 14460, 14500] },
                 { id: 'GLASS-LOWE', code: 'LOW-E', cat: '유리·창호', name: '로이(Low-E) 복층유리 (24mm 기준)', priceKrw: 43800, unit: '㎡', monthPct: 4.1, note: '제로에너지건축물 의무화 확대에 따른 고단열 로이유리 수요 증가와 은(Ag) 코팅 원가 상승', history: [41200, 41500, 41900, 42200, 42500, 42800, 43100, 43350, 43550, 43700, 43800] },
@@ -1477,7 +1506,16 @@
                 { id: 'SODA-ASH', code: 'Na2CO3', cat: '유리·창호', name: '소다회 (유리 주원료 · 동북아 CFR)', price: 268.0, currency: 'USD', unit: '톤', monthPct: 1.9, note: '판유리·병유리 제조 원가의 핵심 원료로 중국 내수 감산 및 해상운임 반영해 반등', history: [255, 257, 259, 261, 263, 262, 264, 265, 266, 267, 268] }
             ],
 
-            // 8) 국내 건설·철강자재 (KRW)
+            // 8) 베어링·정밀구동부품 (신설 섹션)
+            bearing: [
+                { id: 'BRG-STEEL', code: 'SUJ2', cat: '베어링·구동', name: '고탄소 크롬 베어링강 (SUJ2 선재·봉강)', priceKrw: 1485000, unit: '톤', monthPct: -0.5, note: '합금철(크롬) 약보합 및 특수강 수요 둔화로 보합권, 국내 정밀가공 원가 하단 지지', history: [1510000, 1508000, 1505000, 1502000, 1498000, 1495000, 1492000, 1490000, 1488000, 1486000, 1485000] },
+                { id: 'BRG-6205', code: '6205ZZ', cat: '베어링·구동', name: '깊은홈 볼베어링 (표준 6205ZZ 기준)', priceKrw: 3450, unit: '개', monthPct: 1.2, note: '범용 모터·공조기·컨베이어용 기본 규격, 수입산(일본·유럽계) 고환율 반영으로 강보합', history: [3320, 3340, 3360, 3380, 3400, 3410, 3420, 3430, 3440, 3445, 3450] },
+                { id: 'BRG-TAPER', code: '32210', cat: '베어링·구동', name: '테이퍼 롤러 베어링 (감속기·차량용 32210)', priceKrw: 18900, unit: '개', monthPct: 1.8, note: '상용차·건설기계·산업용 기어박스 보수 수요 유지 및 외산 브랜드 단가 인상분 반영', history: [18100, 18200, 18350, 18450, 18550, 18650, 18720, 18780, 18820, 18860, 18900] },
+                { id: 'BRG-SPHERE', code: '22215', cat: '베어링·구동', name: '자동조심 롤러 베어링 (중장비·플랜트 22215)', priceKrw: 84500, unit: '개', monthPct: 2.5, note: '제철·시멘트·풍력·대형 펌프 설비용 대형 규격은 일부 수입 품번 납기 4~8주 소요', history: [80500, 81000, 81500, 82000, 82500, 83000, 83400, 83800, 84100, 84300, 84500] },
+                { id: 'BRG-LM', code: 'LM-20', cat: '베어링·구동', name: '정밀 리니어 가이드·볼스크류 (20mm 블록세트)', priceKrw: 76000, unit: '세트', monthPct: 2.1, note: '반도체 후공정·이차전지 자동화 라인 및 물류로봇 설비 투자 재개로 견조한 흐름', history: [72800, 73200, 73600, 74000, 74400, 74800, 75100, 75400, 75600, 75800, 76000] }
+            ],
+
+            // 9) 국내 건설·철강자재 (KRW)
             construction: [
                 { id: 'REBAR', code: 'SD400', cat: '건설·철강', name: '고장력 철근 (SD400 · D10~D25)', priceKrw: 792000, unit: '톤', monthPct: -1.0, badge: '하락 조정', note: '12월 기준가 톤당 8,000원 추가 인하(4분기 누적 7만원 하락), 동절기 비수기 재고 부담', history: [862000, 855000, 845000, 832000, 825000, 818000, 810000, 804000, 800000, 796000, 792000] },
                 { id: 'HBEAM', code: 'H-BEAM', cat: '건설·철강', name: 'H형강 (건축·플랜트 구조용)', priceKrw: 1040000, unit: '톤', monthPct: -0.8, badge: '약보합', note: '물류센터·지식산업센터 착공 감소로 유통가 약세, 제강사 감산으로 100만원 선 방어', history: [1080000, 1075000, 1070000, 1065000, 1060000, 1055000, 1050000, 1048000, 1045000, 1042000, 1040000] },
@@ -1527,6 +1565,7 @@
                 currency: i.priceKrw !== undefined ? 'KRW' : i.currency,
                 group: 'glass'
             }));
+            state.bearing.forEach(i => list.push({ ...i, price: i.priceKrw, currency: 'KRW', group: 'bearing' }));
             state.construction.forEach(i => list.push({ ...i, price: i.priceKrw, currency: 'KRW', group: 'construction' }));
             return list;
         }
@@ -1563,6 +1602,7 @@
                 state.rubber[0],     // 천연고무 TSR20
                 state.paper[0],      // SBHK 펄프
                 state.glass[0],      // 건축용 판유리
+                state.bearing[1],    // 깊은홈 볼베어링 6205ZZ
                 state.semicon[0],    // DDR5 DRAM
                 state.construction[0]// 철근
             ];
@@ -1639,7 +1679,8 @@
                 { id: 'SBR', label: '합성고무' },
                 { id: 'SBHK', label: '펄프(SBHK)' },
                 { id: 'GLASS-FLOAT', label: '판유리' },
-                { id: 'GLASS-LOWE', label: '로이유리' },
+                { id: 'BRG-6205', label: '볼베어링' },
+                { id: 'BRG-STEEL', label: '베어링강' },
                 { id: 'DRAM', label: 'DDR5' },
                 { id: 'REBAR', label: '철근' }
             ];
@@ -1964,7 +2005,7 @@
                 }).join('');
             }
 
-            // 7) 유리·창호·건축마감재 테이블 (신설)
+            // 7) 유리·창호·건축마감재 테이블
             const glassBody = document.getElementById('glass-table-body');
             if (glassBody) {
                 glassBody.innerHTML = state.glass.map(item => {
@@ -1989,7 +2030,25 @@
                 }).join('');
             }
 
-            // 8) 국내 건설·철강자재 카드
+            // 8) 베어링·정밀구동부품 테이블 (신설)
+            const bearingBody = document.getElementById('bearing-table-body');
+            if (bearingBody) {
+                bearingBody.innerHTML = state.bearing.map(item => {
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 베어링 볼베어링 롤러베어링 리니어가이드 SUJ2" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">${fmtNum(item.priceKrw)} 원</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(item.priceKrw)} 원/${item.unit}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 9) 국내 건설·철강자재 카드
             const constGrid = document.getElementById('construction-cards-grid');
             if (constGrid) {
                 constGrid.innerHTML = state.construction.map(item => {
@@ -2188,7 +2247,7 @@
                     if (priceMap[item.id] !== undefined) item.price = Number(priceMap[item.id]);
                 });
             });
-            ['cable', 'construction'].forEach(g => {
+            ['cable', 'bearing', 'construction'].forEach(g => {
                 state[g].forEach(item => {
                     if (priceMap[item.id] !== undefined) item.priceKrw = Number(priceMap[item.id]);
                 });
@@ -2223,7 +2282,7 @@
             ['nonferrous', 'semicon', 'petrochem', 'rubber', 'paper'].forEach(g => {
                 state[g].forEach(i => { p[i.id] = i.price; });
             });
-            ['cable', 'construction'].forEach(g => {
+            ['cable', 'bearing', 'construction'].forEach(g => {
                 state[g].forEach(i => { p[i.id] = i.priceKrw; });
             });
             state.glass.forEach(i => {
@@ -2250,8 +2309,8 @@
                 'ticker-track', 'kpi-grid', 'chart-quick-pills', 'svg-chart-container',
                 'monitor-content', 'nonferrous-table-body', 'cable-table-body',
                 'semicon-table-body', 'petrochem-table-body', 'rubber-table-body',
-                'paper-table-body', 'glass-table-body', 'construction-cards-grid',
-                'calc-item-select', 'edit-modal-body', 'toast-container'
+                'paper-table-body', 'glass-table-body', 'bearing-table-body',
+                'construction-cards-grid', 'calc-item-select', 'edit-modal-body', 'toast-container'
             ].forEach(id => {
                 const el = cleanBody.querySelector('#' + id);
                 if (el) el.innerHTML = '';
@@ -2268,7 +2327,7 @@
                 '<head>',
                 '<meta charset="UTF-8">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
-                '<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리 시황 대시보드</title>',
+                '<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리·베어링 시황 대시보드</title>',
                 `<style>${styleContent}</style>`,
                 '</head>',
                 '<body>',
