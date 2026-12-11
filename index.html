@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무 시황 대시보드</title>
+<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리 시황 대시보드</title>
 <style>
         /* =========================================================================
            1. 디자인 토큰 및 기본 레이아웃 설정 (모바일/PC 반응형 & 깨짐 방지)
@@ -27,6 +27,8 @@
             --amber-bg: #fffbeb;
             --indigo: #4f46e5;
             --indigo-bg: #eef2ff;
+            --cyan: #0891b2;
+            --cyan-bg: #ecfeff;
             --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
             --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
@@ -71,7 +73,7 @@
         .ticker-track {
             display: flex;
             width: max-content;
-            animation: tickerScroll 48s linear infinite;
+            animation: tickerScroll 55s linear infinite;
         }
 
         .ticker-track:hover {
@@ -151,6 +153,8 @@
             font-weight: 800;
             box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
             flex-shrink: 0;
+            cursor: pointer;
+            user-select: none;
         }
 
         .brand-title h1 {
@@ -274,6 +278,14 @@
         }
         .btn-outline:hover { background: var(--bg-subtle); }
 
+        /* 관리자 전용 버튼 숨김 처리 (기본 숨김, admin-mode 활성화 시 표시) */
+        .admin-only {
+            display: none !important;
+        }
+        body.admin-mode .admin-only {
+            display: inline-flex !important;
+        }
+
         /* 카테고리 네비게이션 & 검색바 */
         .nav-bar {
             display: flex;
@@ -292,9 +304,9 @@
         }
 
         .nav-tab {
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 999px;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 700;
             background: var(--bg-subtle);
             color: var(--text-muted);
@@ -311,9 +323,9 @@
 
         .search-box {
             position: relative;
-            min-width: 220px;
+            min-width: 210px;
             flex: 1;
-            max-width: 300px;
+            max-width: 280px;
         }
 
         .search-box input {
@@ -353,7 +365,7 @@
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
             gap: 14px;
         }
 
@@ -712,6 +724,11 @@
             box-shadow: var(--shadow-md);
         }
 
+        .const-card.selected {
+            border: 2px solid var(--primary);
+            background: #eff6ff;
+        }
+
         /* =========================================================================
            7. 발주 원가·단가 계산기 섹션
            ========================================================================= */
@@ -944,13 +961,13 @@
         <div class="container">
             <div class="header-top">
                 <div class="brand">
-                    <div class="brand-icon">📊</div>
+                    <div class="brand-icon" id="brand-secret-trigger" title="관리자 모드 전환 (더블클릭)" ondblclick="toggleAdminMode()">📊</div>
                     <div class="brand-title">
                         <h1>
                             종합 자재·원자재 실시간 시황판
                             <span class="live-pill"><span class="live-dot"></span> LIVE 2026.12</span>
                         </h1>
-                        <p>비철금속 · 전선 · 반도체 · 유가/나프타/유화 · 고무 · 제지/펄프 · 건설자재 통합 모니터</p>
+                        <p>비철금속 · 전선 · 반도체 · 유가/나프타/유화 · 고무 · 제지/펄프 · 유리/창호 · 건설자재 통합 모니터</p>
                     </div>
                 </div>
 
@@ -966,9 +983,9 @@
                         <span>원</span>
                     </div>
                     <button id="btn-toggle-live" class="btn btn-amber" onclick="toggleLiveSimulation()">⏸ 틱 일시정지</button>
-                    <button class="btn btn-slate" onclick="openEditModal()">✏️ 시세 직접 수정</button>
-                    <button class="btn btn-emerald" onclick="downloadHtmlFile()">💾 index.html 저장 (깃허브용)</button>
-                    <button class="btn btn-primary" onclick="openShareModal()">🔗 웹 게시·URL 공유</button>
+                    <button class="btn btn-slate admin-only" onclick="openEditModal()">✏️ 시세 직접 수정</button>
+                    <button class="btn btn-emerald admin-only" onclick="downloadHtmlFile()">💾 index.html 저장 (깃허브용)</button>
+                    <button class="btn btn-primary admin-only" onclick="openShareModal()">🔗 웹 게시·URL 공유</button>
                 </div>
             </div>
 
@@ -981,12 +998,13 @@
                     <button class="nav-tab" onclick="scrollToSection('sec-petrochem', this)">🛢️ 유가·나프타·유화 (10)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-rubber', this)">🛞 고무(천연·합성) (4)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-paper', this)">📄 제지·펄프·목재 (5)</button>
+                    <button class="nav-tab" onclick="scrollToSection('sec-glass', this)">🪟 유리·창호자재 (5)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-construction', this)">🏗️ 건설·철강자재 (6)</button>
                     <button class="nav-tab" onclick="scrollToSection('sec-calculator', this)">🧮 발주 원가 계산기</button>
                 </div>
                 <div class="search-box">
                     <span class="search-icon">🔍</span>
-                    <input type="text" id="search-input" placeholder="품목명·기호 검색 (예: 구리, 나프타, DSR, 펄프)" oninput="handleSearch()">
+                    <input type="text" id="search-input" placeholder="품목명·기호 검색 (예: 구리, 나프타, 유리, 고무)" oninput="handleSearch()">
                 </div>
             </div>
         </div>
@@ -1005,7 +1023,7 @@
                     <div class="card-title-group">
                         <div class="card-title-row">
                             <span class="cat-badge" id="chart-cat-badge">석유화학</span>
-                            <h2 class="card-title" id="chart-title">나프타 (Naphtha CFR) · 3개월 시세 추이 (2026.10 ~ 12.11)</h2>
+                            <h2 class="card-title" id="chart-title">나프타 (Naphtha CFR NEA) · 3개월 시세 추이 (2026.10 ~ 12.11)</h2>
                         </div>
                         <p class="card-desc">아래 표나 상단 KPI 카드를 클릭하면 해당 품목의 3개월(10월~12월) 시세 흐름이 즉시 반영됩니다.</p>
                     </div>
@@ -1018,8 +1036,8 @@
                 <div class="chart-stats-bar">
                     <div class="chart-stats-nums">
                         <span>3개월 고점: <strong class="up" id="stat-high">$737.3</strong></span>
-                        <span>3개월 저점: <strong class="down" id="stat-low">$662.0</strong></span>
-                        <span>3개월 평균: <strong id="stat-avg">$712.7</strong></span>
+                        <span>3개월 저점: <strong class="down" id="stat-low">$685.0</strong></span>
+                        <span>3개월 평균: <strong id="stat-avg">$721.4</strong></span>
                     </div>
                     <span style="color: var(--text-muted); font-size: 12px;">💡 차트 포인트에 마우스를 올리면 상세 단가가 표시됩니다</span>
                 </div>
@@ -1039,9 +1057,9 @@
                 </div>
 
                 <div class="monitor-tabs">
-                    <button class="monitor-tab active" onclick="switchMonitor('petro', this)">🛢️ 나프타-에틸렌 마진</button>
-                    <button class="monitor-tab" onclick="switchMonitor('cable', this)">⚡ 구리-전선 원가연동</button>
-                    <button class="monitor-tab" onclick="switchMonitor('semi', this)">💾 반도체·고무·펄프</button>
+                    <button class="monitor-tab active" onclick="switchMonitor('petro', this)">🛢️ 나프타-에틸렌</button>
+                    <button class="monitor-tab" onclick="switchMonitor('cable', this)">⚡ 구리-전선</button>
+                    <button class="monitor-tab" onclick="switchMonitor('glass', this)">🪟 유리·고무·펄프</button>
                 </div>
 
                 <div id="monitor-content" class="monitor-box"></div>
@@ -1218,26 +1236,54 @@
             </div>
         </section>
 
-        <!-- 섹션 7: 국내 건설·철강자재 -->
+        <!-- 섹션 7: 유리·창호·건축마감재 -->
+        <section class="card section-block" id="sec-glass">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <div class="card-title-row">
+                        <span class="cat-badge" style="background:#ecfeff; color:#0e7490;">국내 판유리·복층·특수유리 유통가</span>
+                        <h2 class="card-title">🪟 유리·창호·기능성 유리 세부 시황</h2>
+                    </div>
+                    <p class="card-desc">소다회·규사 및 산업용 에너지(LNG·전력) 원가가 반영된 건축용 판유리·로이(Low-E) 복층유리·강화유리·태양광 유리 시세</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>품목명 (규격)</th>
+                            <th>기준 시세</th>
+                            <th>단위</th>
+                            <th>전월 대비</th>
+                            <th>환산 단가 (원/㎡·톤)</th>
+                            <th>용도 및 원가·수급 동향</th>
+                        </tr>
+                    </thead>
+                    <tbody id="glass-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 섹션 8: 국내 건설·철강자재 -->
         <section class="card section-block" id="sec-construction">
             <div class="card-header">
                 <div class="card-title-group">
                     <div class="card-title-row">
                         <span class="cat-badge" style="background:#e2e8f0; color:#334155;">한국물가정보 · 국내 유통 기준</span>
-                        <h2 class="card-title">🏗️ 국내 주요 건설·철강·마감자재 시황</h2>
+                        <h2 class="card-title">🏗️ 국내 주요 건설·철강·토목자재 시황</h2>
                     </div>
-                    <p class="card-desc">철근(SD400), H형강, 시멘트, 레미콘, PHC파일, 건축용 판유리 현장 반입가 동향</p>
+                    <p class="card-desc">철근(SD400), H형강, 시멘트, 레미콘, PHC파일, 아연도금강판 현장 반입가 동향</p>
                 </div>
             </div>
             <div class="const-grid" id="construction-cards-grid"></div>
         </section>
 
-        <!-- 섹션 8: 통합 발주 원가·견적 계산기 -->
+        <!-- 섹션 9: 통합 발주 원가·견적 계산기 -->
         <section class="card section-block" id="sec-calculator">
             <div class="card-header">
                 <div class="card-title-group">
                     <div class="card-title-row">
-                        <span class="cat-badge" style="background:#dbeafe; color:#1d4ed8;">40개 전 품목 지원</span>
+                        <span class="cat-badge" style="background:#dbeafe; color:#1d4ed8;">45개 전 품목 지원</span>
                         <h2 class="card-title">🧮 실시간 발주 원가·단가 시뮬레이터</h2>
                     </div>
                     <p class="card-desc">품목과 발주 수량, 가공비/물류비 할증률(%)을 입력하면 현재 환율 기준 예상 매입 금액을 즉시 산출합니다.</p>
@@ -1256,8 +1302,8 @@
                 <div class="form-group">
                     <label for="calc-unit-mode">계산 단위 기준</label>
                     <select id="calc-unit-mode" onchange="calculateOrderCost()">
-                        <option value="base">기본 거래 단위 (톤 / m / 장 / 개 / ㎥)</option>
-                        <option value="kg">소분 단위 환산 (kg / L 기준, 해당 품목)</option>
+                        <option value="base">기본 거래 단위 (톤 / m / ㎡ / 장 / 개 / ㎥)</option>
+                        <option value="kg">소분 단위 환산 (kg / L 기준, 톤·배럴 품목)</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1268,12 +1314,12 @@
 
             <div class="calc-result-box">
                 <div>
-                    <div style="font-size: 12.5px; color: #94a3b8; margin-bottom: 4px;" id="calc-breakdown-text">기준단가: 17,438,850원/톤 × 10.00톤 × 할증(5%) · 환율 1,430원 적용</div>
-                    <div class="calc-res-main" id="calc-total-krw">183,107,925 원</div>
+                    <div style="font-size: 12.5px; color: #94a3b8; margin-bottom: 4px;" id="calc-breakdown-text">구리 (전기동) · 기준단가 17,502,771원/톤 × 10.00톤 (할증 +5%)</div>
+                    <div class="calc-res-main" id="calc-total-krw">183,779,096 원</div>
                 </div>
                 <div style="text-align: right;">
                     <div style="font-size: 12px; color: #94a3b8;">외화 환산 예상액 (USD 기준)</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #f8fafc;" id="calc-total-usd">$128,047.50</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #f8fafc;" id="calc-total-usd">$128,516.85</div>
                     <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 2px;">부가세(VAT 10%) 별도 기준</div>
                 </div>
             </div>
@@ -1352,334 +1398,153 @@
     
 
 
-<script>window.__PRESET_STATE__ = {"fxUsd":1430,"fxCny":198,"prices":{"CU":12195,"AL":2982.4,"ZN":3502.8,"PB":1883.4,"NI":15160,"SN":42010,"DRAM-DDR5":4.84,"NAND-512":3.42,"WAFER-300":118,"SOLDER-SAC":48.5,"SEMI-GAS":106.4,"DUBAI":85.34,"BRENT":90.08,"WTI":82.33,"NAPHTHA":737.33,"ETHYLENE":1130,"PROPYLENE":920,"PE":1215,"PP":1295,"PVC":705,"METHANOL":510,"TSR20":1945,"RSS3":2279.6,"SBR":1580.6,"BR":1689.3,"SBHK":785,"UKP":4496,"PAPER-KR":1380000,"OCC-BOX":745000,"LUMBER":550.48,"CABLE-CV":16800,"CABLE-HV":24500,"CABLE-HFIX":620,"CABLE-BUS":18900,"REBAR":792000,"HBEAM":1030000,"CEMENT":112000,"REMICON":93700,"PHC":38500,"GLASS":28500}};</script>
+<script>window.__PRESET_STATE__ = {"fxUsd":1430,"fxCny":198,"prices":{"CU":12239.7,"AL":2980,"ZN":3503.5,"PB":1885.7,"NI":15160,"SN":41985.9,"DRAM":4.85,"NAND":3.42,"WAFER":118,"SOLDER":48.63,"SEMI-GAS":106.4,"DUBAI":85.34,"BRENT":90.08,"WTI":82.29,"NAPHTHA":737.33,"ETHYLENE":1130,"PROPYLENE":918.7,"PE":8677,"PP":9268,"PVC":5024,"METHANOL":3635.6,"TSR20":1944.7,"RSS3":2380,"SBR":1616.1,"BR":1739.1,"SBHK":785,"PULP-CN":4496,"PAPER-KR":1480,"KRAFT-BOX":690,"LUMBER":550.48,"CABLE-CV":16800,"CABLE-HV":24500,"CABLE-HFIX":620,"CABLE-BUS":18900,"REBAR":792000,"HBEAM":1040000,"CEMENT":112000,"REMICON":93700,"PHC":42500,"GI-SHEET":1165000,"GLASS-FLOAT":14500,"GLASS-LOWE":43800,"GLASS-TEMP":29500,"GLASS-SOLAR":3.15,"SODA-ASH":268}};</script>
 <script id="app-main-script">
         // =========================================================================
-        // 1. 전 품목 통합 시황 데이터 상태 (2026년 12월 기준)
+        // 1. 초기 기준 데이터 (2026년 12월 기준 8대 산업군 45개 세부 품목)
         // =========================================================================
         const DEFAULT_DATA = {
             fxUsd: 1430,
             fxCny: 198,
             selectedItemId: 'NAPHTHA',
+            monitorTab: 'petro',
             isLive: true,
-            activeMonitor: 'petro',
+
+            // 1) 비철금속 (LME 현물 정산가)
             nonferrous: [
-                {
-                    id: 'CU', code: 'Cu', name: '구리 (전기동)', category: '비철금속',
-                    price: 12195.0, currency: 'USD', unit: '톤', mom: -4.2, dayChange: 0.45,
-                    trendLabel: '고점 대비 조정 ($12,100~12,200대 안착)',
-                    note: '전선·배관·전력기기: AI 데이터센터 전력망 확충 수요가 하방을 지지하나 단기 차익실현 매물로 횡보',
-                    history: [12650, 12980, 13420, 13710, 13240, 12890, 12510, 12320, 12140, 12195]
-                },
-                {
-                    id: 'AL', code: 'Al', name: '알루미늄', category: '비철금속',
-                    price: 2980.0, currency: 'USD', unit: '톤', mom: -5.8, dayChange: -0.25,
-                    trendLabel: '약보합 ($2,900대 후반 등락)',
-                    note: '창호·외장재·차량 경량화: 글로벌 제련소 가동률 회복으로 $3,000 하회, 국내 압출 가공비는 전기료 부담으로 견조',
-                    history: [3120, 3190, 3280, 3332, 3210, 3140, 3060, 3010, 2965, 2980]
-                },
-                {
-                    id: 'ZN', code: 'Zn', name: '아연', category: '비철금속',
-                    price: 3503.5, currency: 'USD', unit: '톤', mom: -3.6, dayChange: 0.18,
-                    trendLabel: '완만한 하락 ($3,500대 초반)',
-                    note: '철강 아연도금강판: 건설·자동차 강판 수요 위축 및 제련 수수료(TC) 압박으로 약보합 흐름',
-                    history: [3640, 3690, 3745, 3715, 3660, 3610, 3570, 3530, 3495, 3503.5]
-                },
-                {
-                    id: 'PB', code: 'Pb', name: '납 (연)', category: '비철금속',
-                    price: 1883.5, currency: 'USD', unit: '톤', mom: 0.8, dayChange: 0.12,
-                    trendLabel: '박스권 횡보 ($1,830~1,880대)',
-                    note: '차량용 배터리·방사선 차폐: 동절기 배터리 교체 수요 유입으로 6대 비철 중 가장 안정적 흐름',
-                    history: [1845, 1855, 1870, 1860, 1840, 1850, 1868, 1875, 1880, 1883.5]
-                },
-                {
-                    id: 'NI', code: 'Ni', name: '니켈', category: '비철금속',
-                    price: 15160.0, currency: 'USD', unit: '톤', mom: -6.1, dayChange: -0.40,
-                    trendLabel: '하락 지속 ($15,000 지지선 테스트)',
-                    note: '스테인리스(STS)·이차전지 양극재: 인도네시아 공급 과잉 및 EV 수요 둔화로 국내 STS 판재 유통가도 약세',
-                    history: [16450, 16280, 16120, 15950, 15780, 15600, 15420, 15290, 15110, 15160]
-                },
-                {
-                    id: 'SN', code: 'Sn', name: '주석', category: '비철금속',
-                    price: 42010.0, currency: 'USD', unit: '톤', mom: 3.4, dayChange: 0.85,
-                    trendLabel: '급락 후 반등 모색 ($42,000대 회복)',
-                    note: '반도체 솔더링·전자부품: 산지 수출 통제 이슈로 급등락 후 반도체 패키징 수요 유입으로 반등',
-                    history: [40200, 42800, 46500, 48295, 43100, 38200, 39500, 40800, 41650, 42010]
-                }
+                { id: 'CU', code: 'Cu', cat: '비철금속', name: '구리 (전기동)', price: 12195.0, currency: 'USD', unit: '톤', prevDayPct: -0.42, monthTrend: '11월 $13,700 고점 후 조정', note: 'AI 데이터센터·전력망 확충 수요가 하방 지지, 중국 실물 둔화로 12,100달러대 횡보', history: [12480, 12720, 13150, 13690, 13410, 12950, 12520, 12310, 12180, 12240, 12195] },
+                { id: 'AL', code: 'Al', cat: '비철금속', name: '알루미늄', price: 2980.0, currency: 'USD', unit: '톤', prevDayPct: -0.65, monthTrend: '11월 $3,332 고점 후 약보합', note: '글로벌 제련소 가동률 회복으로 $3,000 하회, 국내는 전기료 부담으로 가공단가 경직', history: [3050, 3120, 3210, 3332, 3260, 3180, 3090, 3040, 2995, 3010, 2980] },
+                { id: 'ZN', code: 'Zn', cat: '비철금속', name: '아연', price: 3503.5, currency: 'USD', unit: '톤', prevDayPct: -0.28, monthTrend: '11월 말 $3,715 → 완만 하락', note: '건설·자동차용 아연도금강판 수요 위축 및 제련수수료(TC) 압박으로 약보합세', history: [3580, 3620, 3690, 3715, 3680, 3640, 3590, 3560, 3530, 3515, 3503.5] },
+                { id: 'PB', code: 'Pb', cat: '비철금속', name: '납 (연)', price: 1883.5, currency: 'USD', unit: '톤', prevDayPct: 0.19, monthTrend: '$1,830~$1,885 박스권 안정', note: '동절기 차량용 배터리 교체 수요 유입으로 6대 비철 중 변동폭이 가장 작음', history: [1845, 1850, 1862, 1875, 1868, 1855, 1840, 1860, 1872, 1880, 1883.5] },
+                { id: 'NI', code: 'Ni', cat: '비철금속', name: '니켈', price: 15160.0, currency: 'USD', unit: '톤', prevDayPct: -0.84, monthTrend: '11월 $16,100 → 지속 하락', note: '인도네시아발 공급 과잉 및 전기차 캐즘 여파로 스테인리스(STS) 유통가 약세 연동', history: [16150, 16080, 15920, 15800, 15690, 15540, 15420, 15310, 15250, 15210, 15160] },
+                { id: 'SN', code: 'Sn', cat: '비철금속', name: '주석', price: 42010.0, currency: 'USD', unit: '톤', prevDayPct: 1.15, monthTrend: '$48,295 급등→급락 후 반등', note: '산지 수출 통제 완화 후 급락했으나 반도체 패키징·솔더링 수요로 4만2천달러 회복', history: [41200, 43500, 46800, 48295, 44100, 39800, 38200, 39500, 40800, 41550, 42010] }
             ],
+
+            // 2) 전선·전력케이블 (국내 유통·납품 기준, KRW)
             cable: [
-                {
-                    id: 'CABLE-CV', code: 'CV', name: '전력케이블 (TFR-CV 3C 기준)', category: '전선·케이블',
-                    priceKrw: 16800, unit: 'm', mom: 2.4, copperRatio: '72%',
-                    note: '변전소·플랜트·데이터센터 배전용: LME 구리 고점 반영 후 보합세, 납기 2~3주 소요',
-                    history: [15800, 16050, 16400, 16950, 17100, 16900, 16850, 16800, 16750, 16800]
-                },
-                {
-                    id: 'CABLE-HV', code: 'HV', name: '고압 송전선 (ACSR / 지중송전)', category: '전선·케이블',
-                    priceKrw: 24500, unit: 'm', mom: 4.1, copperRatio: '68%',
-                    note: '국가 전력망 확충 및 AI 데이터센터 특고압 수전 설비 발주 증가로 강보합 유지',
-                    history: [22900, 23200, 23600, 24100, 24400, 24600, 24550, 24500, 24450, 24500]
-                },
-                {
-                    id: 'CABLE-HFIX', code: 'HFIX', name: '건축용 저독성 절연전선 (2.5sq)', category: '전선·케이블',
-                    priceKrw: 620, unit: 'm', mom: -1.6, copperRatio: '76%',
-                    note: '아파트·상가 내선 배선용: 민간 주택 착공 부진으로 시중 대리점 할인율 소폭 확대',
-                    history: [610, 625, 640, 650, 645, 635, 630, 625, 620, 620]
-                },
-                {
-                    id: 'CABLE-BUS', code: 'BUS', name: '나동선 · 동버스바 (Cu Busbar)', category: '전선·케이블',
-                    priceKrw: 18900, unit: 'kg', mom: -2.1, copperRatio: '95%',
-                    note: '배전반·변압기·버스덕트용: LME 전기동 및 원/달러 환율에 일일 연동되어 즉각 반영',
-                    history: [18600, 19100, 19650, 20100, 19700, 19300, 19050, 18950, 18850, 18900]
-                }
+                { id: 'CABLE-CV', code: 'CV', cat: '전선·케이블', name: '전력케이블 (TFR-CV 3C×50sq)', priceKrw: 16800, unit: 'm', monthPct: -2.3, cuShare: '72%', note: 'LME 전기동 조정 반영해 고점 대비 소폭 인하, 데이터센터·플랜트 발주는 견조', history: [16900, 17100, 17500, 18100, 17900, 17600, 17300, 17100, 16950, 16850, 16800] },
+                { id: 'CABLE-HV', code: 'ACSR', cat: '전선·케이블', name: '고압 송전선 (변전·가공선 기준)', priceKrw: 24500, unit: 'm', monthPct: 1.2, cuShare: '68%', note: '한전 및 신재생 전력망 증설 프로젝트 집중으로 납기 지연 및 강보합 유지', history: [23800, 23950, 24100, 24300, 24350, 24400, 24450, 24480, 24500, 24500, 24500] },
+                { id: 'CABLE-HFIX', code: 'HFIX', cat: '전선·케이블', name: '건축용 절연전선 (HFIX 2.5sq)', priceKrw: 620, unit: 'm', monthPct: -3.1, cuShare: '65%', note: '민간 주택·상가 내선공사 물량 감소로 대리점 출고가 할인 경쟁 심화', history: [635, 640, 655, 675, 665, 650, 640, 635, 628, 622, 620] },
+                { id: 'CABLE-BUS', code: 'BUS', cat: '전선·케이블', name: '나동선·동버스바 (배전반용)', priceKrw: 18900, unit: 'kg', monthPct: -1.8, cuShare: '92%', note: '전기동(Cu) 국제 시세에 가장 민감하게 직동, 고환율로 국내 가공비 방어 중', history: [19100, 19400, 19900, 20600, 20200, 19800, 19400, 19200, 19050, 18950, 18900] }
             ],
+
+            // 3) 반도체·전자소재
             semicon: [
-                {
-                    id: 'DRAM-DDR5', code: 'DDR5', name: 'DRAM 현물가 (DDR5 16Gb)', category: '반도체·소재',
-                    price: 4.85, currency: 'USD', unit: '개', mom: 6.8,
-                    note: 'AI 서버 및 HBM 생산 캐파 집중으로 범용 DDR5 공급 타이트, 현물가 강세 지속',
-                    history: [4.25, 4.35, 4.48, 4.55, 4.62, 4.70, 4.76, 4.80, 4.83, 4.85]
-                },
-                {
-                    id: 'NAND-512', code: 'NAND', name: 'NAND 플래시 (512Gb TLC)', category: '반도체·소재',
-                    price: 3.42, currency: 'USD', unit: '개', mom: -2.3,
-                    note: '기업용 eSSD 수요는 견조하나 모바일·PC 세트 수요 둔화로 현물가 약보합 조정',
-                    history: [3.62, 3.60, 3.58, 3.55, 3.52, 3.49, 3.46, 3.44, 3.43, 3.42]
-                },
-                {
-                    id: 'WAFER-300', code: '300mm', name: '실리콘 웨이퍼 (300mm 기준)', category: '반도체·소재',
-                    price: 118.0, currency: 'USD', unit: '장', mom: 0.5,
-                    note: '파운드리 선단 공정 가동률 상승으로 장기공급계약(LTA) 단가 견고하게 유지',
-                    history: [116.5, 116.8, 117.0, 117.2, 117.5, 117.6, 117.8, 117.9, 118.0, 118.0]
-                },
-                {
-                    id: 'SOLDER-SAC', code: 'SAC305', name: '패키징 솔더 합금 (주석·은)', category: '반도체·소재',
-                    price: 48.5, currency: 'USD', unit: 'kg', mom: 3.9,
-                    note: '주석($42,010/t) 반등 및 은 시세 강세가 겹치며 솔더볼·페이스트 매입 단가 상승 압력',
-                    history: [45.2, 46.8, 49.5, 51.0, 47.8, 45.9, 46.8, 47.6, 48.1, 48.5]
-                },
-                {
-                    id: 'SEMI-GAS', code: 'GAS', name: '반도체 특수가스·화학소재 지수', category: '반도체·소재',
-                    price: 106.4, currency: 'USD', unit: 'pt', mom: 1.4,
-                    note: '식각·증착용 특수가스 및 고순도 불산·포토레지스트 수입 원가 고환율 반영 상승',
-                    history: [103.8, 104.1, 104.5, 104.9, 105.2, 105.5, 105.8, 106.0, 106.2, 106.4]
-                }
+                { id: 'DRAM', code: 'DDR5', cat: '반도체·소재', name: 'DRAM 현물가 (DDR5 16Gb)', price: 4.85, currency: 'USD', unit: '개', monthPct: 4.3, note: 'AI 서버용 HBM·고용량 DDR5 생산 집중에 따른 범용 공급 축소로 강세 지속', history: [4.35, 4.42, 4.48, 4.55, 4.60, 4.66, 4.71, 4.76, 4.80, 4.83, 4.85] },
+                { id: 'NAND', code: 'NAND', cat: '반도체·소재', name: 'NAND 플래시 (512Gb TLC)', price: 3.42, currency: 'USD', unit: '개', monthPct: -1.7, note: '모바일·PC 수요 정체로 약보합세, 기업용 고용량 eSSD만 선별적 강세', history: [3.55, 3.54, 3.52, 3.50, 3.49, 3.48, 3.46, 3.45, 3.44, 3.43, 3.42] },
+                { id: 'WAFER', code: '300mm', cat: '반도체·소재', name: '실리콘 웨이퍼 (300mm 폴리싱)', price: 118.0, currency: 'USD', unit: '장', monthPct: 0.4, note: '장기공급계약(LTA) 비중이 높아 가격 안정적, 선단공정용 에피웨이퍼는 강보합', history: [117.0, 117.2, 117.3, 117.5, 117.5, 117.6, 117.8, 117.8, 117.9, 118.0, 118.0] },
+                { id: 'SOLDER', code: 'SAC305', cat: '반도체·소재', name: '솔더·패키징 소재 (주석·은 합금)', price: 48.5, currency: 'USD', unit: 'kg', monthPct: 2.8, note: '국제 주석($42,010/t) 및 은 시세 반등 영향으로 PCB·후공정 납땜 소재 단가 상승', history: [46.2, 47.5, 49.8, 51.2, 49.0, 46.5, 45.8, 46.9, 47.6, 48.1, 48.5] },
+                { id: 'SEMI-GAS', code: 'GAS-IX', cat: '반도체·소재', name: '반도체 특수가스·포토레지스트 지수', price: 106.4, currency: 'USD', unit: 'pt', monthPct: 0.9, note: '첨단 파운드리 가동률 상승으로 불화수소·네온·EUV 소재 출하량 점진 확대', history: [104.8, 105.0, 105.2, 105.4, 105.5, 105.7, 105.9, 106.0, 106.2, 106.3, 106.4] }
             ],
+
+            // 4) 유가·나프타·기초유분·합성수지
             petrochem: [
-                {
-                    id: 'DUBAI', code: 'DUBAI', name: '두바이유 (Dubai Crude)', category: '유가·에너지',
-                    price: 85.34, currency: 'USD', unit: '배럴', isBarrel: true, mom: 3.2,
-                    note: '중동 지정학적 리스크 및 아시아 정유사 동절기 도입 수요로 $85선 지지',
-                    history: [79.5, 81.2, 83.0, 84.8, 86.1, 85.0, 84.2, 84.9, 85.1, 85.34]
-                },
-                {
-                    id: 'BRENT', code: 'BRENT', name: '브렌트유 (ICE Brent)', category: '유가·에너지',
-                    price: 90.08, currency: 'USD', unit: '배럴', isBarrel: true, mom: 4.1,
-                    note: '유럽 겨울철 난방유 수요 및 OPEC+ 감산 기조 유지로 $90선 돌파 시도',
-                    history: [83.2, 84.9, 86.5, 88.4, 89.9, 88.7, 89.1, 89.6, 89.9, 90.08]
-                },
-                {
-                    id: 'WTI', code: 'WTI', name: '서부텍사스산원유 (WTI)', category: '유가·에너지',
-                    price: 82.33, currency: 'USD', unit: '배럴', isBarrel: true, mom: 2.8,
-                    note: '미국 원유 재고 감소와 정제마진 회복세가 맞물리며 $82선에서 견조한 흐름',
-                    history: [76.8, 78.1, 79.6, 81.0, 82.5, 81.4, 81.1, 81.8, 82.1, 82.33]
-                },
-                {
-                    id: 'NAPHTHA', code: 'NAPHTHA', name: '나프타 (Naphtha CFR)', category: '석유화학',
-                    price: 737.33, currency: 'USD', unit: '톤', mom: 6.4,
-                    note: '유가 상승 및 아시아 NCC 가동률 조정 속 공급 타이트로 전년비 +41.9% 급등 구간',
-                    history: [662.0, 678.5, 695.0, 712.4, 728.0, 721.5, 726.0, 731.2, 734.8, 737.33]
-                },
-                {
-                    id: 'ETHYLENE', code: 'C2H4', name: '에틸렌 (Ethylene CFR NEA)', category: '석유화학',
-                    price: 1130.0, currency: 'USD', unit: '톤', mom: 4.6,
-                    note: '나프타 원가 상승분 전가로 강세, 나프타-에틸렌 스프레드 $392/t 확보',
-                    history: [1040, 1060, 1085, 1105, 1120, 1110, 1115, 1122, 1126, 1130]
-                },
-                {
-                    id: 'PROPYLENE', code: 'C3H6', name: '프로필렌 (Propylene CFR)', category: '석유화학',
-                    price: 920.0, currency: 'USD', unit: '톤', mom: 2.2,
-                    note: 'PP·아크릴로니트릴 원료: 역내 정기보수 물량 축소와 중국 다운스트림 수요 부진이 상충',
-                    history: [885, 892, 905, 915, 925, 918, 914, 916, 918, 920]
-                },
-                {
-                    id: 'PE', code: 'PE', name: '폴리에틸렌 (LLDPE 기준)', category: '합성수지',
-                    price: 1215.0, currency: 'USD', unit: '톤', mom: 1.9,
-                    note: '포장필름·파이프·전선피복: 원재료(에틸렌) 강세에도 포장재 비수기 진입으로 인상폭 제한',
-                    history: [1175, 1185, 1195, 1205, 1218, 1212, 1210, 1212, 1214, 1215]
-                },
-                {
-                    id: 'PP', code: 'PP', name: '폴리프로필렌 (PP 호모)', category: '합성수지',
-                    price: 1295.0, currency: 'USD', unit: '톤', mom: 2.5,
-                    note: '자동차 내외장재·사출용기·부직포: 고환율로 국내 사출업체 매입 원가 부담 가중',
-                    history: [1240, 1255, 1270, 1282, 1290, 1288, 1290, 1292, 1294, 1295]
-                },
-                {
-                    id: 'PVC', code: 'PVC', name: '폴리염화비닐 (PVC 현물)', category: '합성수지',
-                    price: 705.0, currency: 'USD', unit: '톤', mom: -3.1,
-                    note: '창호 프로파일·배관재: 국내외 부동산·건설 경기 위축 직격탄으로 약세 지속',
-                    history: [745, 738, 730, 725, 718, 715, 710, 708, 706, 705]
-                },
-                {
-                    id: 'METHANOL', code: 'MEOH', name: '메탄올 (Methanol CFR)', category: '석유화학',
-                    price: 510.0, currency: 'USD', unit: '톤', mom: 3.7,
-                    note: '접착제(합판용)·MTO·연료첨가제: 중동산 선적 지연 및 동절기 난방용 전환으로 강보합',
-                    history: [478, 485, 492, 500, 508, 505, 506, 508, 509, 510]
-                }
+                { id: 'DUBAI', code: 'DUBAI', cat: '유가·유화', name: '두바이유 (Dubai Crude)', price: 85.34, currency: 'USD', unit: '배럴', monthPct: 1.8, isOil: true, note: '중동 지정학 리스크와 OPEC+ 감산 기조 유지로 $85 선에서 하방 경직성 확보', history: [81.2, 82.5, 84.1, 86.4, 85.9, 84.7, 83.9, 84.5, 85.0, 85.2, 85.34] },
+                { id: 'BRENT', code: 'BRENT', cat: '유가·유화', name: '브렌트유 (ICE Brent)', price: 90.08, currency: 'USD', unit: '배럴', monthPct: 2.1, isOil: true, note: '유럽 동절기 난방 수요 및 해상 물류 프리미엄 반영되며 $90 선 공방', history: [85.8, 86.9, 88.4, 91.2, 90.5, 89.1, 88.6, 89.2, 89.7, 89.9, 90.08] },
+                { id: 'WTI', code: 'WTI', cat: '유가·유화', name: 'WTI 원유 (NYMEX)', price: 82.33, currency: 'USD', unit: '배럴', monthPct: 1.4, isOil: true, note: '미국 원유 생산량 증가에도 전략비축유(SPR) 재매입 수요가 가격 지지', history: [78.5, 79.4, 80.8, 83.5, 82.9, 81.4, 80.9, 81.5, 82.0, 82.2, 82.33] },
+                { id: 'NAPHTHA', code: 'NAPHTHA', cat: '석유화학', name: '나프타 (Naphtha CFR NEA)', price: 737.33, currency: 'USD', unit: '톤', monthPct: 3.4, note: '원유 강세 및 아시아 역내 정유사 정기보수로 전년비 +41.9% 급등, NCC 원가 압박', history: [685, 698, 712, 725, 731, 728, 722, 729, 733, 735, 737.33] },
+                { id: 'ETHYLENE', code: 'C2H4', cat: '석유화학', name: '에틸렌 (Ethylene CFR NEA)', price: 1130.0, currency: 'USD', unit: '톤', monthPct: 2.7, note: '나프타 원가 상승분 전가 시도로 강보합, 나프타-에틸렌 스프레드는 $392 수준', history: [1065, 1080, 1095, 1110, 1120, 1115, 1108, 1118, 1124, 1128, 1130] },
+                { id: 'PROPYLENE', code: 'C3H6', cat: '석유화학', name: '프로필렌 (Propylene CFR)', price: 920.0, currency: 'USD', unit: '톤', monthPct: 1.1, note: '중국 PDH 설비 가동률 조절로 $920 선 횡보, 다운스트림 PP 시황과 연동', history: [895, 902, 910, 918, 922, 915, 912, 916, 918, 919, 920] },
+                { id: 'PE', code: 'PE', cat: '석유화학', name: '폴리에틸렌 (LLDPE 중국현물)', price: 8682.0, currency: 'CNY', unit: '톤', monthPct: 1.5, note: '포장필름·농업용 필름 수요에 원료(에틸렌) 강세가 더해져 완만한 상승세', history: [8420, 8480, 8530, 8590, 8620, 8600, 8610, 8635, 8655, 8670, 8682] },
+                { id: 'PP', code: 'PP', cat: '석유화학', name: '폴리프로필렌 (PP 중국현물)', price: 9268.0, currency: 'CNY', unit: '톤', monthPct: 2.2, note: '자동차 내장재·가전·배달용기 수요와 프로필렌 원가 반영으로 강보합 유지', history: [8950, 9010, 9080, 9140, 9190, 9175, 9195, 9220, 9240, 9255, 9268] },
+                { id: 'PVC', code: 'PVC', cat: '석유화학', name: '폴리염화비닐 (PVC 창호·파이프용)', price: 5024.0, currency: 'CNY', unit: '톤', monthPct: -2.4, note: '한중 건설·부동산 경기 부진 직격탄으로 합성수지 중 가장 약세 흐름 지속', history: [5280, 5240, 5190, 5150, 5120, 5095, 5070, 5055, 5040, 5030, 5024] },
+                { id: 'METHANOL', code: 'MEOH', cat: '석유화학', name: '메탄올 (Methanol 중국현물)', price: 3637.0, currency: 'CNY', unit: '톤', monthPct: 3.1, note: '중동산 수입 물량 차질 및 MTO(메탄올→올레핀) 가동 수요로 강세 전환', history: [3410, 3450, 3495, 3540, 3570, 3560, 3585, 3605, 3620, 3630, 3637] }
             ],
+
+            // 5) 고무 (천연고무·합성고무)
             rubber: [
-                {
-                    id: 'TSR20', code: 'TSR20', name: '천연고무 TSR20 (싱가포르 SICOM)', category: '고무(천연·합성)',
-                    price: 1945.0, currency: 'USD', unit: '톤', mom: 5.4,
-                    note: '타이어 주원료: 태국·인도네시아 이상기후(폭우)에 따른 라텍스 채취 감소로 강세 지속',
-                    history: [1790, 1825, 1860, 1910, 1965, 1930, 1920, 1935, 1940, 1945]
-                },
-                {
-                    id: 'RSS3', code: 'RSS3', name: '천연고무 RSS3 (도쿄 TOCOM)', category: '고무(천연·합성)',
-                    price: 2280.0, currency: 'USD', unit: '톤', mom: 4.8,
-                    note: '고기능 타이어·방진고무: 일본 및 글로벌 완성차 교체용 타이어 수요 유입으로 $2,280선 유지',
-                    history: [2120, 2155, 2190, 2240, 2310, 2270, 2260, 2270, 2275, 2280]
-                },
-                {
-                    id: 'SBR', code: 'SBR', name: '합성고무 SBR 1502 (동북아 CFR)', category: '고무(천연·합성)',
-                    price: 1580.0, currency: 'USD', unit: '톤', mom: 6.2,
-                    note: '나프타·부타디엔 급등 및 천연고무 강세에 따른 대체 수요 유입으로 6%대 상승',
-                    history: [1440, 1470, 1505, 1535, 1560, 1555, 1565, 1572, 1576, 1580]
-                },
-                {
-                    id: 'BR', code: 'BR', name: '합성고무 BR (부타디엔고무)', category: '고무(천연·합성)',
-                    price: 1690.0, currency: 'USD', unit: '톤', mom: 5.9,
-                    note: '타이어 트레드·신발창·산업용 벨트: 부타디엔 원료가 상승분이 판가에 직접 반영되는 추세',
-                    history: [1550, 1580, 1615, 1645, 1675, 1665, 1672, 1680, 1685, 1690]
-                }
+                { id: 'TSR20', code: 'TSR20', cat: '고무·탄성체', name: '천연고무 TSR20 (싱가포르 SICOM)', price: 1945.0, currency: 'USD', unit: '톤', monthPct: 3.8, note: '태국·인도네시아 산지 집중호우(우기)에 따른 라텍스 채취 차질로 $1,940대 강세', history: [1810, 1835, 1860, 1890, 1915, 1905, 1920, 1930, 1938, 1942, 1945] },
+                { id: 'RSS3', code: 'RSS3', cat: '고무·탄성체', name: '천연고무 RSS3 (도쿄 TOCOM)', price: 2380.0, currency: 'USD', unit: '톤', monthPct: 4.5, note: '고성능 타이어·방진고무용 시트고무 타이트한 재고로 TSR20 대비 높은 프리미엄 유지', history: [2210, 2240, 2275, 2310, 2340, 2330, 2350, 2362, 2370, 2376, 2380] },
+                { id: 'SBR', code: 'SBR', cat: '고무·탄성체', name: '합성고무 SBR 1502 (동북아 CFR)', price: 1620.0, currency: 'USD', unit: '톤', monthPct: 2.9, note: '나프타·부타디엔(BD) 급등과 천연고무 대체 수요 유입으로 동반 상승 압력', history: [1520, 1535, 1555, 1575, 1590, 1585, 1598, 1608, 1614, 1618, 1620] },
+                { id: 'BR', code: 'BR', cat: '고무·탄성체', name: '합성고무 BR (부타디엔고무)', price: 1740.0, currency: 'USD', unit: '톤', monthPct: 3.2, note: '전기차용 내마모 타이어 및 골프공·신발 밑창 수요 견조, 부타디엔 강세 전가', history: [1630, 1650, 1675, 1695, 1710, 1705, 1718, 1726, 1732, 1737, 1740] }
             ],
+
+            // 6) 제지·펄프·목재
             paper: [
-                {
-                    id: 'SBHK', code: 'SBHK', name: '미국 남부산 활엽수 펄프 (SBHK)', category: '제지·펄프·목재',
-                    price: 785.0, currency: 'USD', unit: '톤', mom: 4.7,
-                    note: '인쇄용지·백판지 주원료: 글로벌 펄프 메이커 공급 조절 및 해상운임 상승으로 연중 최고치 수준',
-                    history: [720, 732, 745, 758, 768, 772, 776, 780, 783, 785]
-                },
-                {
-                    id: 'UKP', code: 'UKP', name: '표백·미표백 크라프트 펄프 지표', category: '제지·펄프·목재',
-                    price: 4496.0, currency: 'CNY', unit: '톤', mom: 2.9,
-                    note: '산업용 포장지·크라프트지 원료: 위안화 기준 강보합 유지, 수입 원가 고환율 압박',
-                    history: [4280, 4310, 4350, 4390, 4430, 4450, 4465, 4480, 4490, 4496]
-                },
-                {
-                    id: 'PAPER-KR', code: 'PRINT', name: '국내 인쇄용지 · 백판지 (아트지 등)', category: '제지·펄프·목재',
-                    price: 1380000, currency: 'KRW', unit: '톤', mom: 7.5,
-                    note: '펄프가 급등과 고환율(1,430원대) 누적 적자로 국내 주요 제지사 약 7~10% 판가 인상 단행',
-                    history: [1260000, 1260000, 1280000, 1300000, 1330000, 1350000, 1365000, 1380000, 1380000, 1380000]
-                },
-                {
-                    id: 'OCC-BOX', code: 'K-LINER', name: '골판지 원지 · 택배상자용 라이너', category: '제지·펄프·목재',
-                    price: 745000, currency: 'KRW', unit: '톤', mom: 1.8,
-                    note: '연말 물동량 증가로 폐지(OCC) 수거 단가 상승 및 에너지 비용 반영으로 강보합 유지',
-                    history: [720000, 722000, 728000, 732000, 738000, 740000, 742000, 745000, 745000, 745000]
-                },
-                {
-                    id: 'LUMBER', code: 'LUMBER', name: '국제 원목 · 제재목 (CME Lumber)', category: '제지·펄프·목재',
-                    price: 550.48, currency: 'USD', unit: 'MBF', mom: -1.4,
-                    note: '거푸집용 합판·목구조재: 북미 및 국내 주택 착공 둔화로 큰 변동 없이 박스권 횡보',
-                    history: [568, 564, 560, 558, 555, 553, 552, 551, 550.8, 550.48]
-                }
+                { id: 'SBHK', code: 'SBHK', cat: '제지·펄프', name: '미국 남부산 활엽수 펄프 (SBHK)', price: 785.0, currency: 'USD', unit: '톤', monthPct: 4.7, note: '글로벌 펄프 메이커의 연이은 판가 인상으로 연중 최고치($785/t) 도달', history: [715, 725, 735, 745, 755, 760, 768, 774, 779, 782, 785] },
+                { id: 'PULP-CN', code: 'BKP', cat: '제지·펄프', name: '표백 크라프트 펄프 (중국 선물지표)', price: 4496.0, currency: 'CNY', unit: '톤', monthPct: 1.9, note: '아시아 제지사 원가 부담 가중 속 선물 지표도 4,500위안 선 근접', history: [4320, 4350, 4380, 4410, 4430, 4425, 4445, 4465, 4480, 4490, 4496] },
+                { id: 'PAPER-KR', code: 'PRINT', cat: '제지·펄프', name: '국내 인쇄용지·백판지 (고시 기준가)', price: 1480.0, currency: 'USD', unit: '톤', monthPct: 6.5, note: '펄프 급등 및 고환율 직격탄으로 국내 주요 제지사 약 8~10% 단가 인상 단행', history: [1360, 1370, 1380, 1395, 1410, 1430, 1450, 1465, 1472, 1476, 1480] },
+                { id: 'KRAFT-BOX', code: 'OCC', cat: '제지·펄프', name: '골판지 원지·택배상자 (국내 유통)', price: 690.0, currency: 'USD', unit: '톤', monthPct: 1.5, note: '연말 물동량 증가와 폐지(OCC)·에너지 비용 상승으로 강보합세 유지', history: [670, 672, 675, 678, 680, 682, 684, 686, 688, 689, 690] },
+                { id: 'LUMBER', code: 'LUMBER', cat: '목재·합판', name: '국제 원목·제재목 (CME Lumber)', price: 550.48, currency: 'USD', unit: 'MBF', monthPct: -1.1, note: '북미·국내 주택 착공 둔화로 $550 선에서 박스권 횡보, 합판·MDF 국내가 보합', history: [565, 562, 558, 555, 553, 551, 549, 550, 551, 550.8, 550.48] }
             ],
+
+            // 7) 유리·창호·건축마감재 (신설 섹션)
+            glass: [
+                { id: 'GLASS-FLOAT', code: 'FLOAT', cat: '유리·창호', name: '건축용 투명 판유리 (플로트 6mm 기준)', priceKrw: 14500, unit: '㎡', monthPct: 3.6, note: '용해로 가동용 산업용 LNG·전력 원가 및 소다회 단가 반영으로 건축마감재 지수 상승 주도', history: [13700, 13800, 13900, 14050, 14150, 14250, 14320, 14380, 14420, 14460, 14500] },
+                { id: 'GLASS-LOWE', code: 'LOW-E', cat: '유리·창호', name: '로이(Low-E) 복층유리 (24mm 기준)', priceKrw: 43800, unit: '㎡', monthPct: 4.1, note: '제로에너지건축물 의무화 확대에 따른 고단열 로이유리 수요 증가와 은(Ag) 코팅 원가 상승', history: [41200, 41500, 41900, 42200, 42500, 42800, 43100, 43350, 43550, 43700, 43800] },
+                { id: 'GLASS-TEMP', code: 'TEMP', cat: '유리·창호', name: '건축·인테리어 강화유리 (10mm 기준)', priceKrw: 29500, unit: '㎡', monthPct: 2.4, note: '상업시설 파티션·난간·도어용 가공비 및 운반비 인상분이 반영되며 강보합세', history: [28400, 28550, 28700, 28850, 29000, 29100, 29200, 29300, 29400, 29450, 29500] },
+                { id: 'GLASS-SOLAR', code: 'SOLAR', cat: '유리·창호', name: '태양광 모듈용 저철분 초백유리 (3.2mm)', price: 3.15, currency: 'USD', unit: '㎡', monthPct: -1.6, note: '글로벌 태양광 공급과잉 조정으로 약보합, 고투과·대면적 규격 위주로 선별 거래', history: [3.28, 3.26, 3.24, 3.22, 3.21, 3.19, 3.18, 3.17, 3.16, 3.15, 3.15] },
+                { id: 'SODA-ASH', code: 'Na2CO3', cat: '유리·창호', name: '소다회 (유리 주원료 · 동북아 CFR)', price: 268.0, currency: 'USD', unit: '톤', monthPct: 1.9, note: '판유리·병유리 제조 원가의 핵심 원료로 중국 내수 감산 및 해상운임 반영해 반등', history: [255, 257, 259, 261, 263, 262, 264, 265, 266, 267, 268] }
+            ],
+
+            // 8) 국내 건설·철강자재 (KRW)
             construction: [
-                {
-                    id: 'REBAR', code: 'SD400', name: '고장력 철근 (D10 기준)', category: '건설·철강자재',
-                    priceKrw: 792000, unit: '톤', mom: -1.0,
-                    note: '12월 기준가격 톤당 8,000원 추가 인하(4분기 누적 -7만 원), 동절기 비수기 재고 부담',
-                    history: [862000, 855000, 840000, 825000, 815000, 808000, 800000, 795000, 792000, 792000]
-                },
-                {
-                    id: 'HBEAM', code: 'H-BEAM', name: 'H형강 (건축·플랜트 구조용)', category: '건설·철강자재',
-                    priceKrw: 1030000, unit: '톤', mom: -1.9,
-                    note: '제강사 감산 방어에도 물류센터·지식산업센터 착공 감소로 유통가 약보합',
-                    history: [1080000, 1070000, 1060000, 1050000, 1045000, 1040000, 1035000, 1030000, 1030000, 1030000]
-                },
-                {
-                    id: 'CEMENT', code: 'OPC', name: '포틀랜드 시멘트 (1종 벌크)', category: '건설·철강자재',
-                    priceKrw: 112000, unit: '톤', mom: 0.0,
-                    note: '출하량 감소에도 유연탄·전기요금 등 제조원가 하방 경직성으로 보합세 유지',
-                    history: [112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000]
-                },
-                {
-                    id: 'REMICON', code: '25-24-150', name: '레미콘 (수도권 규격 기준)', category: '건설·철강자재',
-                    priceKrw: 93700, unit: '㎥', mom: 0.0,
-                    note: '운반비 및 골재 단가 인상분 반영 후 전년비 +4%대 높은 수준에서 안정화',
-                    history: [91500, 92000, 93700, 93700, 93700, 93700, 93700, 93700, 93700, 93700]
-                },
-                {
-                    id: 'PHC', code: 'PHC', name: 'PHC 파일 (토목 기초말뚝)', category: '건설·철강자재',
-                    priceKrw: 38500, unit: 'm', mom: 1.3,
-                    note: '생산설비 축소 여파로 대형 토목·SOC 현장 집중 시 단기 수급 불균형 우려 상존',
-                    history: [37200, 37400, 37600, 37800, 38000, 38200, 38300, 38400, 38500, 38500]
-                },
-                {
-                    id: 'GLASS', code: 'GLASS', name: '건축용 판유리 · 로이유리', category: '건설·철강자재',
-                    priceKrw: 28500, unit: '㎡', mom: 2.8,
-                    note: '에너지 절약 설계기준 강화 및 판유리 원판 단가 상승으로 건축마감재 지수 상승 견인',
-                    history: [26800, 27000, 27200, 27500, 27800, 28000, 28200, 28400, 28500, 28500]
-                }
+                { id: 'REBAR', code: 'SD400', cat: '건설·철강', name: '고장력 철근 (SD400 · D10~D25)', priceKrw: 792000, unit: '톤', monthPct: -1.0, badge: '하락 조정', note: '12월 기준가 톤당 8,000원 추가 인하(4분기 누적 7만원 하락), 동절기 비수기 재고 부담', history: [862000, 855000, 845000, 832000, 825000, 818000, 810000, 804000, 800000, 796000, 792000] },
+                { id: 'HBEAM', code: 'H-BEAM', cat: '건설·철강', name: 'H형강 (건축·플랜트 구조용)', priceKrw: 1040000, unit: '톤', monthPct: -0.8, badge: '약보합', note: '물류센터·지식산업센터 착공 감소로 유통가 약세, 제강사 감산으로 100만원 선 방어', history: [1080000, 1075000, 1070000, 1065000, 1060000, 1055000, 1050000, 1048000, 1045000, 1042000, 1040000] },
+                { id: 'CEMENT', code: 'OPC', cat: '건설·철강', name: '보통 포틀랜드 시멘트 (벌크)', priceKrw: 112000, unit: '톤', monthPct: 0.0, badge: '보합세', note: '출하량 감소에도 유연탄·전기료 원가 구조로 전년과 유사한 수준의 보합세 유지', history: [112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000, 112000] },
+                { id: 'REMICON', code: '25-24-15', cat: '건설·철강', name: '레미콘 (수도권 25-24-150 기준)', priceKrw: 93700, unit: '㎥', monthPct: 0.2, badge: '강보합', note: '골재(모래·자갈) 채취 난항 및 믹서트럭 운반비 인상 반영으로 고점 수준 안정화', history: [92500, 92800, 93000, 93200, 93400, 93500, 93500, 93600, 93600, 93700, 93700] },
+                { id: 'PHC', code: 'PHC', cat: '건설·철강', name: 'PHC 파일 (기초 토목용 Ø500)', priceKrw: 42500, unit: 'm', monthPct: 1.4, badge: '수급주의', note: '일부 제조사 생산설비 축소 여파로 대형 관급·인프라 현장 발주 시 납기 확인 필요', history: [41200, 41400, 41600, 41800, 41900, 42000, 42100, 42200, 42300, 42400, 42500] },
+                { id: 'GI-SHEET', code: 'GI', cat: '건설·철강', name: '용융아연도금강판 (덕트·외장용)', priceKrw: 1165000, unit: '톤', monthPct: -0.6, badge: '약보합', note: '국제 아연($3,503/t) 하락과 열연강판 약세 연동으로 전월 대비 소폭 조정', history: [1190000, 1188000, 1185000, 1182000, 1178000, 1175000, 1172000, 1170000, 1168000, 1166000, 1165000] }
             ]
         };
 
-        // 작업용 가변 상태 객체 (깊은 복사)
         let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
         let liveTimer = null;
 
         // =========================================================================
-        // 2. 유틸리티 및 통화 환산 헬퍼 함수
+        // 2. 유틸리티 및 환율 환산 헬퍼
         // =========================================================================
-        function fmtNum(num, digits = 0) {
-            if (num === null || num === undefined || isNaN(num)) return '-';
-            return Number(num).toLocaleString('ko-KR', {
+        function fmtNum(n, digits = 0) {
+            return Number(n).toLocaleString('ko-KR', {
                 minimumFractionDigits: digits,
                 maximumFractionDigits: digits
             });
         }
 
-        function fmtChange(val) {
-            const n = Number(val);
-            if (n > 0) return `<span class="up">▲ +${n.toFixed(1)}%</span>`;
-            if (n < 0) return `<span class="down">▼ ${n.toFixed(1)}%</span>`;
+        function toKrw(amount, currency) {
+            if (currency === 'KRW') return amount;
+            if (currency === 'CNY') return amount * state.fxCny;
+            return amount * state.fxUsd;
+        }
+
+        function formatPctBadge(pct) {
+            if (pct > 0.05) return `<span class="up">▲ +${pct.toFixed(1)}%</span>`;
+            if (pct < -0.05) return `<span class="down">▼ ${pct.toFixed(1)}%</span>`;
             return `<span class="flat">― 0.0%</span>`;
         }
 
         function getAllItemsFlat() {
             const list = [];
             state.nonferrous.forEach(i => list.push({ ...i, group: 'nonferrous' }));
-            state.cable.forEach(i => list.push({ ...i, group: 'cable' }));
+            state.cable.forEach(i => list.push({ ...i, price: i.priceKrw, currency: 'KRW', group: 'cable' }));
             state.semicon.forEach(i => list.push({ ...i, group: 'semicon' }));
             state.petrochem.forEach(i => list.push({ ...i, group: 'petrochem' }));
             state.rubber.forEach(i => list.push({ ...i, group: 'rubber' }));
             state.paper.forEach(i => list.push({ ...i, group: 'paper' }));
-            state.construction.forEach(i => list.push({ ...i, group: 'construction' }));
+            state.glass.forEach(i => list.push({
+                ...i,
+                price: i.priceKrw !== undefined ? i.priceKrw : i.price,
+                currency: i.priceKrw !== undefined ? 'KRW' : i.currency,
+                group: 'glass'
+            }));
+            state.construction.forEach(i => list.push({ ...i, price: i.priceKrw, currency: 'KRW', group: 'construction' }));
             return list;
         }
 
         function findItemById(id) {
-            return getAllItemsFlat().find(item => item.id === id) || state.petrochem[3];
-        }
-
-        function getKrwUnitPrice(item) {
-            if (item.priceKrw !== undefined) return item.priceKrw;
-            if (item.currency === 'CNY') return item.price * state.fxCny;
-            return item.price * state.fxUsd;
+            return getAllItemsFlat().find(i => i.id === id) || getAllItemsFlat()[0];
         }
 
         function showToast(msg) {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.textContent = msg;
-            container.appendChild(toast);
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.textContent = msg;
+            box.appendChild(el);
             setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s';
-                setTimeout(() => toast.remove(), 260);
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
             }, 3200);
         }
 
@@ -1689,55 +1554,67 @@
         function renderTicker() {
             const track = document.getElementById('ticker-track');
             if (!track) return;
-            const picks = [
-                findItemById('CU'), findItemById('AL'), findItemById('NI'), findItemById('SN'),
-                findItemById('CABLE-CV'), findItemById('DRAM-DDR5'), findItemById('DUBAI'),
-                findItemById('NAPHTHA'), findItemById('ETHYLENE'), findItemById('TSR20'),
-                findItemById('SBR'), findItemById('SBHK'), findItemById('REBAR')
+            const items = [
+                state.nonferrous[0], // 구리
+                state.nonferrous[1], // 알루미늄
+                state.nonferrous[5], // 주석
+                state.petrochem[0],  // 두바이유
+                state.petrochem[3],  // 나프타
+                state.rubber[0],     // 천연고무 TSR20
+                state.paper[0],      // SBHK 펄프
+                state.glass[0],      // 건축용 판유리
+                state.semicon[0],    // DDR5 DRAM
+                state.construction[0]// 철근
             ];
 
-            const htmlOnce = picks.map(item => {
-                const priceText = item.priceKrw !== undefined
-                    ? `${fmtNum(item.priceKrw)}원/${item.unit}`
-                    : `${item.currency === 'CNY' ? '¥' : '$'}${fmtNum(item.price, item.price < 100 ? 2 : 1)}/${item.unit}`;
+            const htmlOnce = items.map(it => {
+                const isKrw = it.priceKrw !== undefined;
+                const valStr = isKrw
+                    ? `${fmtNum(it.priceKrw)}원/${it.unit}`
+                    : `${it.currency === 'CNY' ? '¥' : '$'}${fmtNum(it.price, it.price < 100 ? 2 : 1)}/${it.unit}`;
+                const pct = it.prevDayPct !== undefined ? it.prevDayPct : (it.monthPct || 0);
                 return `
                     <div class="ticker-item">
-                        <span class="ticker-badge">${item.category}</span>
-                        <strong>${item.name}</strong>
-                        <span>${priceText}</span>
-                        ${fmtChange(item.mom)}
+                        <span class="ticker-badge">${it.cat}</span>
+                        <strong>${it.name.split(' (')[0]}</strong>
+                        <span>${valStr}</span>
+                        ${formatPctBadge(pct)}
                     </div>
                 `;
             }).join('');
 
-            // 무한 스크롤을 위해 2회 반복 삽입
             track.innerHTML = htmlOnce + htmlOnce;
         }
 
         function renderKpiCards() {
             const grid = document.getElementById('kpi-grid');
             if (!grid) return;
-            const kpiIds = ['CU', 'CABLE-CV', 'DRAM-DDR5', 'DUBAI', 'NAPHTHA', 'TSR20', 'SBHK', 'REBAR'];
-            grid.innerHTML = kpiIds.map(id => {
+            const kpiIds = ['CU', 'NAPHTHA', 'DUBAI', 'TSR20', 'SBHK', 'GLASS-FLOAT', 'DDR5', 'REBAR'];
+            // DDR5 id 매핑 보정
+            const resolvedIds = ['CU', 'NAPHTHA', 'DUBAI', 'TSR20', 'SBHK', 'GLASS-FLOAT', 'DRAM', 'REBAR'];
+
+            grid.innerHTML = resolvedIds.map(id => {
                 const item = findItemById(id);
-                const isSelected = state.selectedItemId === item.id;
-                const mainVal = item.priceKrw !== undefined
-                    ? `${fmtNum(item.priceKrw)}원`
+                const isSel = state.selectedItemId === item.id;
+                const isKrw = item.currency === 'KRW';
+                const mainPrice = isKrw
+                    ? `${fmtNum(item.price)}원`
                     : `${item.currency === 'CNY' ? '¥' : '$'}${fmtNum(item.price, item.price < 100 ? 2 : 1)}`;
-                const krwSub = item.priceKrw !== undefined
-                    ? `기준단위: 1 ${item.unit}`
-                    : `약 ${fmtNum(getKrwUnitPrice(item))}원/${item.unit}`;
+                const krwEq = isKrw
+                    ? `단위: ${item.unit}`
+                    : `≈ ${fmtNum(Math.round(toKrw(item.price, item.currency)))}원/${item.unit}`;
+                const pct = item.prevDayPct !== undefined ? item.prevDayPct : (item.monthPct || 0);
 
                 return `
-                    <div class="kpi-card ${isSelected ? 'selected' : ''}" onclick="selectChartItem('${item.id}')">
+                    <div class="kpi-card ${isSel ? 'selected' : ''}" onclick="selectChartItem('${item.id}')">
                         <div class="kpi-top">
-                            <span class="kpi-cat">${item.category}</span>
-                            ${fmtChange(item.mom)}
+                            <span class="kpi-cat">${item.cat}</span>
+                            ${formatPctBadge(pct)}
                         </div>
-                        <div class="kpi-name">${item.name}</div>
-                        <div class="kpi-price">${mainVal} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">/${item.unit}</span></div>
+                        <div class="kpi-name">${item.name.split(' (')[0]}</div>
+                        <div class="kpi-price">${mainPrice}<span style="font-size:12px; font-weight:600; color:var(--text-muted);"> /${item.unit}</span></div>
                         <div class="kpi-sub">
-                            <span>${krwSub}</span>
+                            <span>${krwEq}</span>
                             <span style="color:var(--primary); font-weight:700;">차트보기 →</span>
                         </div>
                     </div>
@@ -1746,17 +1623,31 @@
         }
 
         // =========================================================================
-        // 4. 3개월 추이 인터랙티브 SVG 차트 렌더링
+        // 4. 3개월 시세 추이 인터랙티브 SVG 차트 렌더링
         // =========================================================================
         function renderQuickPills() {
-            const wrap = document.getElementById('chart-quick-pills');
-            if (!wrap) return;
-            const pillIds = ['NAPHTHA', 'DUBAI', 'CU', 'AL', 'NI', 'SN', 'CABLE-CV', 'DRAM-DDR5', 'TSR20', 'SBR', 'SBHK', 'PAPER-KR', 'REBAR'];
-            wrap.innerHTML = pillIds.map(id => {
-                const item = findItemById(id);
-                const active = state.selectedItemId === id ? 'active' : '';
-                return `<button class="quick-pill ${active}" onclick="selectChartItem('${id}')">${item.code}</button>`;
-            }).join('');
+            const box = document.getElementById('chart-quick-pills');
+            if (!box) return;
+            const quickList = [
+                { id: 'NAPHTHA', label: '나프타' },
+                { id: 'CU', label: '구리(Cu)' },
+                { id: 'AL', label: '알루미늄' },
+                { id: 'NI', label: '니켈' },
+                { id: 'SN', label: '주석' },
+                { id: 'DUBAI', label: '두바이유' },
+                { id: 'TSR20', label: '천연고무' },
+                { id: 'SBR', label: '합성고무' },
+                { id: 'SBHK', label: '펄프(SBHK)' },
+                { id: 'GLASS-FLOAT', label: '판유리' },
+                { id: 'GLASS-LOWE', label: '로이유리' },
+                { id: 'DRAM', label: 'DDR5' },
+                { id: 'REBAR', label: '철근' }
+            ];
+            box.innerHTML = quickList.map(q => `
+                <button class="quick-pill ${state.selectedItemId === q.id ? 'active' : ''}" onclick="selectChartItem('${q.id}')">
+                    ${q.label}
+                </button>
+            `).join('');
         }
 
         function selectChartItem(id) {
@@ -1769,133 +1660,112 @@
 
         function renderChart() {
             const item = findItemById(state.selectedItemId);
-            const catBadge = document.getElementById('chart-cat-badge');
-            const titleEl = document.getElementById('chart-title');
             const container = document.getElementById('svg-chart-container');
-            if (!container || !item) return;
+            if (!item || !container) return;
 
-            if (catBadge) catBadge.textContent = item.category;
-            if (titleEl) titleEl.textContent = `${item.name} · 3개월 시세 추이 (2026.10 ~ 12.11)`;
+            document.getElementById('chart-cat-badge').textContent = item.cat;
+            document.getElementById('chart-title').textContent = `${item.name} · 3개월 시세 추이 (2026.10 ~ 12.11)`;
 
-            // 히스토리 마지막 포인트를 현재 실시간 가격으로 동기화
-            const series = [...item.history];
-            const currentVal = item.priceKrw !== undefined ? item.priceKrw : item.price;
-            series[series.length - 1] = currentVal;
+            // 히스토리 배열의 마지막 값을 현재 실시간 단가와 동기화
+            const hist = [...(item.history || [])];
+            if (hist.length > 0) {
+                hist[hist.length - 1] = item.price;
+            }
 
-            const maxVal = Math.max(...series);
-            const minVal = Math.min(...series);
-            const avgVal = series.reduce((a, b) => a + b, 0) / series.length;
+            const labels = ['10/01', '10/08', '10/15', '10/22', '11/01', '11/08', '11/15', '11/22', '12/01', '12/06', '12/11(현재)'];
+            const maxVal = Math.max(...hist);
+            const minVal = Math.min(...hist);
+            const avgVal = hist.reduce((a, b) => a + b, 0) / hist.length;
 
-            const prefix = item.priceKrw !== undefined ? '' : (item.currency === 'CNY' ? '¥' : '$');
-            const suffix = item.priceKrw !== undefined ? '원' : '';
-            const digits = currentVal < 100 ? 2 : (currentVal < 10000 ? 1 : 0);
+            const digits = item.currency === 'KRW' ? 0 : (item.price < 100 ? 2 : 1);
+            const prefix = item.currency === 'KRW' ? '' : (item.currency === 'CNY' ? '¥' : '$');
+            const suffix = item.currency === 'KRW' ? '원' : '';
 
             document.getElementById('stat-high').textContent = `${prefix}${fmtNum(maxVal, digits)}${suffix}`;
             document.getElementById('stat-low').textContent = `${prefix}${fmtNum(minVal, digits)}${suffix}`;
             document.getElementById('stat-avg').textContent = `${prefix}${fmtNum(avgVal, digits)}${suffix}`;
 
-            const labels = ['10/05', '10/14', '10/22', '10/30', '11/08', '11/16', '11/24', '12/01', '12/06', '12/11(현재)'];
-            const W = 760;
-            const H = 245;
-            const padL = 68;
-            const padR = 24;
-            const padT = 22;
-            const padB = 34;
-            const plotW = W - padL - padR;
-            const plotH = H - padT - padB;
+            // 반응형 SVG 좌표 계산
+            const width = Math.max(container.clientWidth || 680, 340);
+            const height = 240;
+            const padL = 62, padR = 24, padT = 22, padB = 34;
+            const plotW = width - padL - padR;
+            const plotH = height - padT - padB;
 
-            const span = (maxVal - minVal) || (maxVal * 0.05) || 1;
-            const yMin = minVal - span * 0.15;
-            const yMax = maxVal + span * 0.15;
-            const yRange = yMax - yMin;
+            const range = (maxVal - minVal) || (maxVal * 0.05) || 1;
+            const yMin = minVal - range * 0.15;
+            const yMax = maxVal + range * 0.15;
 
-            const points = series.map((val, idx) => {
-                const x = padL + (idx / (series.length - 1)) * plotW;
-                const y = padT + plotH - ((val - yMin) / yRange) * plotH;
-                return { x, y, val, label: labels[idx] };
+            const points = hist.map((val, idx) => {
+                const x = padL + (plotW * idx) / (hist.length - 1);
+                const y = padT + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+                return { x, y, val, label: labels[idx] || '' };
             });
 
-            const polylinePts = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-            const areaPts = `${points[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${polylinePts} ${points[points.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
+            const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+            const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
-            // Y축 눈금 4개 생성
-            let gridSvg = '';
-            for (let g = 0; g <= 3; g++) {
-                const ratio = g / 3;
-                const gy = padT + plotH - ratio * plotH;
-                const gVal = yMin + ratio * yRange;
-                gridSvg += `
-                    <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="4 4" />
-                    <text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">
-                        ${prefix}${fmtNum(gVal, digits)}
-                    </text>
+            // 가로 눈금 4줄
+            const gridLines = [0, 0.33, 0.66, 1].map(ratio => {
+                const y = padT + plotH * ratio;
+                const val = yMax - (yMax - yMin) * ratio;
+                return `
+                    <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+                    <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${prefix}${fmtNum(val, digits)}</text>
                 `;
-            }
+            }).join('');
 
-            // X축 라벨 및 데이터 포인트 원
-            let xLabelsSvg = '';
-            let circlesSvg = '';
-            points.forEach((p, idx) => {
-                if (idx % 2 === 0 || idx === points.length - 1) {
-                    xLabelsSvg += `
-                        <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">
-                            ${p.label}
-                        </text>
-                    `;
-                }
-                const krwEq = item.priceKrw !== undefined
-                    ? `${fmtNum(p.val)}원/${item.unit}`
-                    : `${prefix}${fmtNum(p.val, digits)} (약 ${fmtNum(p.val * (item.currency === 'CNY' ? state.fxCny : state.fxUsd))}원)`;
+            const xLabels = points.map((p, idx) => {
+                if (idx % 2 !== 0 && idx !== points.length - 1) return '';
+                return `<text x="${p.x.toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${p.label}</text>`;
+            }).join('');
 
-                circlesSvg += `
-                    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${idx === points.length - 1 ? 6 : 4.5}"
-                        fill="${idx === points.length - 1 ? '#e11d48' : '#2563eb'}" stroke="#ffffff" stroke-width="2"
-                        style="cursor:pointer;"
-                        onmousemove="showChartTooltip(event, '${p.label}', '${item.name}', '${krwEq}')"
-                        onmouseleave="hideChartTooltip()" />
-                `;
-            });
+            const dotsSvg = points.map((p, idx) => `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${idx === points.length - 1 ? 5.5 : 4}"
+                    fill="${idx === points.length - 1 ? '#e11d48' : '#2563eb'}" stroke="#ffffff" stroke-width="2"
+                    style="cursor:pointer;"
+                    onmouseenter="showChartTooltip(event, '${p.label}', '${prefix}${fmtNum(p.val, digits)}${suffix}/${item.unit}')"
+                    onmouseleave="hideChartTooltip()" />
+            `).join('');
 
             container.innerHTML = `
-                <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none" style="overflow:visible;">
+                <svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow:visible;">
                     <defs>
-                        <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#2563eb" stop-opacity="0.24"/>
                             <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
                         </linearGradient>
                     </defs>
-                    ${gridSvg}
-                    ${xLabelsSvg}
-                    <polygon points="${areaPts}" fill="url(#chartAreaGrad)" />
-                    <polyline points="${polylinePts}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                    ${circlesSvg}
+                    ${gridLines}
+                    ${xLabels}
+                    <path d="${areaPath}" fill="url(#areaGrad)" />
+                    <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                    ${dotsSvg}
                 </svg>
             `;
         }
 
-        function showChartTooltip(evt, dateLabel, itemName, priceText) {
-            const tooltip = document.getElementById('chart-tooltip');
+        function showChartTooltip(evt, dateLabel, priceText) {
+            const tip = document.getElementById('chart-tooltip');
             const box = document.getElementById('svg-chart-container');
-            if (!tooltip || !box) return;
+            if (!tip || !box) return;
             const rect = box.getBoundingClientRect();
-            tooltip.innerHTML = `<strong>${dateLabel}</strong> · ${itemName}<br><span style="color:#38bdf8; font-weight:700;">${priceText}</span>`;
-            tooltip.style.display = 'block';
-            const leftPos = Math.min(evt.clientX - rect.left + 12, rect.width - 190);
-            const topPos = Math.max(evt.clientY - rect.top - 42, 4);
-            tooltip.style.left = `${leftPos}px`;
-            tooltip.style.top = `${topPos}px`;
+            tip.innerHTML = `<div style="color:#93c5fd; font-size:11px;">${dateLabel}</div><div style="font-weight:800; font-size:13px;">${priceText}</div>`;
+            tip.style.display = 'block';
+            tip.style.left = Math.min(Math.max(evt.clientX - rect.left - 45, 8), rect.width - 130) + 'px';
+            tip.style.top = Math.max(evt.clientY - rect.top - 52, 4) + 'px';
         }
 
         function hideChartTooltip() {
-            const tooltip = document.getElementById('chart-tooltip');
-            if (tooltip) tooltip.style.display = 'none';
+            const tip = document.getElementById('chart-tooltip');
+            if (tip) tip.style.display = 'none';
         }
 
         // =========================================================================
-        // 5. 우측 특화 연동 분석 모니터 렌더링
+        // 5. 우측 산업별 원가·스프레드 연동 모니터 렌더링
         // =========================================================================
-        function switchMonitor(mode, btnEl) {
-            state.activeMonitor = mode;
+        function switchMonitor(tabName, btnEl) {
+            state.monitorTab = tabName;
             document.querySelectorAll('.monitor-tab').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
             renderMonitor();
@@ -1905,276 +1775,254 @@
             const box = document.getElementById('monitor-content');
             if (!box) return;
 
-            if (state.activeMonitor === 'petro') {
+            if (state.monitorTab === 'petro') {
                 const naphtha = findItemById('NAPHTHA').price;
                 const ethylene = findItemById('ETHYLENE').price;
                 const spread = ethylene - naphtha;
-                const spreadKrw = spread * state.fxUsd;
-                const bep = 275; // NCC 손익분기점 $275/t
-                const pct = Math.max(10, Math.min(100, (spread / 450) * 100));
-                const statusBadge = spread >= bep
-                    ? `<span style="color:var(--emerald); font-weight:800;">● 손익분기($275) 상회 · 마진 양호</span>`
-                    : `<span style="color:var(--rose); font-weight:800;">● 손익분기($275) 하회 · 적자 압박</span>`;
+                const spreadKrw = Math.round(spread * state.fxUsd);
+                const pctBar = Math.min(Math.max((spread / 500) * 100, 10), 100);
 
                 box.innerHTML = `
-                    <div class="spread-row">
-                        <span>나프타 (Naphtha CFR)</span>
-                        <strong>$${fmtNum(naphtha, 2)} /톤 (${fmtNum(naphtha * state.fxUsd)}원)</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:14px;">에틸렌 - 나프타 크래킹 스프레드</strong>
+                        <span class="cat-badge" style="background:${spread >= 275 ? '#dcfce7' : '#ffe4e6'}; color:${spread >= 275 ? '#15803d' : '#be123c'};">
+                            ${spread >= 275 ? '손익분기($275) 상회' : '마진 압박 구간'}
+                        </span>
                     </div>
-                    <div class="spread-row">
-                        <span>에틸렌 (Ethylene CFR)</span>
-                        <strong>$${fmtNum(ethylene, 2)} /톤 (${fmtNum(ethylene * state.fxUsd)}원)</strong>
-                    </div>
-                    <div class="spread-row" style="background:#fff; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
-                        <span style="font-weight:800;">실시간 크래킹 스프레드</span>
-                        <strong style="font-size:16px; color:var(--primary);">$${fmtNum(spread, 2)} /톤 (${fmtNum(spreadKrw)}원)</strong>
+                    <div style="font-size:22px; font-weight:800; color:var(--primary);">
+                        $${fmtNum(spread, 2)} / 톤 <span style="font-size:13px; color:var(--text-muted); font-weight:600;">(≈ ${fmtNum(spreadKrw)}원/톤)</span>
                     </div>
                     <div>
-                        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-                            <span>NCC 손익분기($275/t) 대비 수준</span>
-                            ${statusBadge}
+                        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted);">
+                            <span>$0</span><span>NCC 손익분기 ($275)</span><span>$500+</span>
                         </div>
-                        <div class="gauge-track"><div class="gauge-fill" style="width:${pct.toFixed(0)}%;"></div></div>
+                        <div class="gauge-track"><div class="gauge-fill" style="width:${pctBar}%;"></div></div>
                     </div>
-                    <p style="font-size:12px; color:var(--text-muted); line-height:1.55;">
-                        • 유가($85~90) 상승과 나프타 강세가 이어지면서 <strong>합성수지(PE·PP) 및 합성고무(SBR·BR)</strong> 제조사의 원가 전가 압력이 확대되고 있습니다.
-                    </p>
+                    <div class="spread-row"><span>나프타 (CFR NEA)</span><strong>$${fmtNum(naphtha, 2)} / 톤</strong></div>
+                    <div class="spread-row"><span>에틸렌 (CFR NEA)</span><strong>$${fmtNum(ethylene, 2)} / 톤</strong></div>
+                    <div class="spread-row"><span>국내 두바이유 리터 환산</span><strong>${fmtNum(Math.round((findItemById('DUBAI').price * state.fxUsd) / 158.987))} 원/L (원유기준)</strong></div>
                 `;
-            } else if (state.activeMonitor === 'cable') {
+            } else if (state.monitorTab === 'cable') {
                 const cu = findItemById('CU').price;
-                const cuKrwKg = (cu * state.fxUsd) / 1000;
-                const cvPrice = findItemById('CABLE-CV').priceKrw;
-                const busPrice = findItemById('CABLE-BUS').priceKrw;
+                const cuKrwKg = Math.round((cu * state.fxUsd) / 1000);
+                const cvPrice = findItemById('CABLE-CV').price;
 
                 box.innerHTML = `
-                    <div class="spread-row">
-                        <span>LME 전기동 (Cu) 환산가</span>
-                        <strong>${fmtNum(cuKrwKg)} 원/kg ($${fmtNum(cu, 1)}/t)</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:14px;">LME 전기동 → 국내 전선 원가 연동</strong>
+                        <span class="cat-badge">구리 원가비중 65~92%</span>
                     </div>
-                    <div class="spread-row">
-                        <span>나동선 · 동버스바 (원가비중 95%)</span>
-                        <strong>${fmtNum(busPrice)} 원/kg</strong>
+                    <div style="font-size:22px; font-weight:800; color:#b45309;">
+                        전기동 ${fmtNum(cuKrwKg)} 원/kg <span style="font-size:13px; color:var(--text-muted); font-weight:600;">($${fmtNum(cu, 1)}/t)</span>
                     </div>
-                    <div class="spread-row">
-                        <span>전력케이블 CV (원가비중 72%)</span>
-                        <strong>${fmtNum(cvPrice)} 원/m</strong>
-                    </div>
-                    <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
-                        <strong>⚡ 전선 단가 연동 체크포인트:</strong><br>
-                        LME 구리가 $12,100대 숨고르기에 들어갔으나 원/달러 환율(${fmtNum(state.fxUsd)}원) 영향으로 국내 건식·전력케이블 단가는 고점 부근에서 하방 경직성을 보이고 있습니다.
-                    </div>
+                    <div class="spread-row"><span>TFR-CV 전력케이블 (50sq)</span><strong>${fmtNum(cvPrice)} 원/m</strong></div>
+                    <div class="spread-row"><span>나동선·동버스바 가공품</span><strong>${fmtNum(findItemById('CABLE-BUS').price)} 원/kg</strong></div>
+                    <div class="spread-row"><span>단가 반영 시차</span><strong>국제 구리 변동 후 국내 전선 1~2주 시차 반영</strong></div>
                 `;
             } else {
-                const ddr5 = findItemById('DRAM-DDR5').price;
+                const floatGlass = findItemById('GLASS-FLOAT').price;
+                const loweGlass = findItemById('GLASS-LOWE').price;
                 const tsr20 = findItemById('TSR20').price;
                 const sbhk = findItemById('SBHK').price;
 
                 box.innerHTML = `
-                    <div class="spread-row">
-                        <span>💾 DRAM DDR5 16Gb 현물</span>
-                        <strong>$${fmtNum(ddr5, 2)} /개 (${fmtNum(ddr5 * state.fxUsd)}원)</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:14px;">유리 · 고무 · 제지 핵심 원가 요약</strong>
+                        <span class="cat-badge" style="background:#ecfeff; color:#0e7490;">마감·소재 동향</span>
                     </div>
-                    <div class="spread-row">
-                        <span>🛞 천연고무 TSR20 (SICOM)</span>
-                        <strong>$${fmtNum(tsr20, 1)} /톤 (${fmtNum((tsr20 * state.fxUsd) / 1000)}원/kg)</strong>
-                    </div>
-                    <div class="spread-row">
-                        <span>📄 활엽수 펄프 SBHK</span>
-                        <strong>$${fmtNum(sbhk, 1)} /톤 (${fmtNum(sbhk * state.fxUsd)}원/톤)</strong>
-                    </div>
-                    <p style="font-size:12px; color:var(--text-muted); line-height:1.55;">
-                        • <strong>반도체:</strong> AI 서버향 메모리 강세 및 주석 반등으로 패키징 원가 상승.<br>
-                        • <strong>고무·제지:</strong> 동남아 우기(천연고무)와 북미 펄프(SBHK) 강세에 고환율이 겹쳐 국내 타이어·제지 판가 인상 요인으로 작용 중입니다.
-                    </p>
+                    <div class="spread-row"><span>건축용 판유리 (6mm)</span><strong>${fmtNum(floatGlass)} 원/㎡ (▲ +3.6%)</strong></div>
+                    <div class="spread-row"><span>로이(Low-E) 복층유리 (24mm)</span><strong>${fmtNum(loweGlass)} 원/㎡ (▲ +4.1%)</strong></div>
+                    <div class="spread-row"><span>천연고무 TSR20 (SICOM)</span><strong>$${fmtNum(tsr20, 1)}/t (≈ ${fmtNum(Math.round((tsr20 * state.fxUsd)/1000))}원/kg)</strong></div>
+                    <div class="spread-row"><span>활엽수 펄프 SBHK</span><strong>$${fmtNum(sbhk, 1)}/t (인쇄·백판지 인상 압력)</strong></div>
                 `;
             }
         }
 
         // =========================================================================
-        // 6. 7대 산업군 테이블 및 건설자재 카드 렌더링
+        // 6. 전체 시황 테이블 및 카드 렌더링
         // =========================================================================
-        function renderNonFerrousTable() {
-            const tbody = document.getElementById('nonferrous-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.nonferrous.map(item => {
-                const krwTon = item.price * state.fxUsd;
-                const krwKg = krwTon / 1000;
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col">$${fmtNum(item.price, 1)}</td>
-                        <td class="num-col">${fmtChange(item.dayChange)}</td>
-                        <td style="font-size:12px;">${item.trendLabel}</td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(krwTon)}원</td>
-                        <td class="num-col">${fmtNum(krwKg)}원</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderCableTable() {
-            const tbody = document.getElementById('cable-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.cable.map(item => {
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(item.priceKrw)}원</td>
-                        <td>1 ${item.unit}</td>
-                        <td class="num-col">${fmtChange(item.mom)}</td>
-                        <td class="num-col">${item.copperRatio}</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderSemiconTable() {
-            const tbody = document.getElementById('semicon-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.semicon.map(item => {
-                const krwVal = item.price * state.fxUsd;
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col">$${fmtNum(item.price, 2)}</td>
-                        <td>1 ${item.unit}</td>
-                        <td class="num-col">${fmtChange(item.mom)}</td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(krwVal)}원</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderPetrochemTable() {
-            const tbody = document.getElementById('petrochem-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.petrochem.map(item => {
-                const krwMain = item.price * state.fxUsd;
-                // 배럴당 158.987리터, 톤당 1,000kg 기준 소분 환산
-                const krwSub = item.isBarrel ? (krwMain / 158.987) : (krwMain / 1000);
-                const subUnit = item.isBarrel ? '원/L' : '원/kg';
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.category} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col">$${fmtNum(item.price, 2)}</td>
-                        <td>1 ${item.unit}</td>
-                        <td class="num-col">${fmtChange(item.mom)}</td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(krwMain)}원</td>
-                        <td class="num-col">${fmtNum(krwSub, item.isBarrel ? 0 : 0)} ${subUnit}</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderRubberTable() {
-            const tbody = document.getElementById('rubber-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.rubber.map(item => {
-                const krwTon = item.price * state.fxUsd;
-                const krwKg = krwTon / 1000;
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col">$${fmtNum(item.price, 1)}</td>
-                        <td class="num-col">${fmtChange(item.mom)}</td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(krwTon)}원</td>
-                        <td class="num-col">${fmtNum(krwKg)}원</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderPaperTable() {
-            const tbody = document.getElementById('paper-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = state.paper.map(item => {
-                const rawPriceText = item.currency === 'KRW'
-                    ? `${fmtNum(item.price)}원`
-                    : `${item.currency === 'CNY' ? '¥' : '$'}${fmtNum(item.price, item.price < 1000 ? 2 : 0)}`;
-                const krwVal = item.currency === 'KRW'
-                    ? item.price
-                    : item.price * (item.currency === 'CNY' ? state.fxCny : state.fxUsd);
-                const sel = state.selectedItemId === item.id ? 'row-selected' : '';
-                return `
-                    <tr class="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
-                        <td class="num-col">${rawPriceText}</td>
-                        <td>1 ${item.unit}</td>
-                        <td class="num-col">${fmtChange(item.mom)}</td>
-                        <td class="num-col" style="color:var(--primary);">${fmtNum(krwVal)}원</td>
-                        <td class="note-col">${item.note}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderConstructionCards() {
-            const grid = document.getElementById('construction-cards-grid');
-            if (!grid) return;
-            grid.innerHTML = state.construction.map(item => {
-                const sel = state.selectedItemId === item.id ? 'border:2px solid var(--primary); background:#eff6ff;' : '';
-                return `
-                    <div class="const-card" style="${sel}" data-search="${item.name} ${item.code} ${item.note}" onclick="selectChartItem('${item.id}')">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <span class="item-code">${item.code}</span>
-                            ${fmtChange(item.mom)}
-                        </div>
-                        <div style="font-size:15px; font-weight:800; margin-bottom:4px;">${item.name}</div>
-                        <div style="font-size:20px; font-weight:800; color:var(--primary); margin-bottom:8px;">
-                            ${fmtNum(item.priceKrw)}원 <span style="font-size:12px; color:var(--text-muted); font-weight:600;">/ ${item.unit}</span>
-                        </div>
-                        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${item.note}</p>
-                    </div>
-                `;
-            }).join('');
-        }
-
         function renderAllTables() {
-            renderNonFerrousTable();
-            renderCableTable();
-            renderSemiconTable();
-            renderPetrochemTable();
-            renderRubberTable();
-            renderPaperTable();
-            renderConstructionCards();
-            handleSearch();
+            // 1) 비철금속 테이블
+            const nfBody = document.getElementById('nonferrous-table-body');
+            if (nfBody) {
+                nfBody.innerHTML = state.nonferrous.map(item => {
+                    const krwTon = Math.round(item.price * state.fxUsd);
+                    const krwKg = Math.round(krwTon / 1000);
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 비철금속" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">$${fmtNum(item.price, 1)}</td>
+                            <td class="num-col">${formatPctBadge(item.prevDayPct)}</td>
+                            <td style="font-size:12.5px; color:var(--text-muted);">${item.monthTrend}</td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(krwTon)} 원</td>
+                            <td class="num-col">${fmtNum(krwKg)} 원</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 2) 전선·전력케이블 테이블
+            const cableBody = document.getElementById('cable-table-body');
+            if (cableBody) {
+                cableBody.innerHTML = state.cable.map(item => {
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 전선 케이블 구리" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(item.priceKrw)} 원</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col">${item.cuShare}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 3) 반도체·전자소재 테이블
+            const semiBody = document.getElementById('semicon-table-body');
+            if (semiBody) {
+                semiBody.innerHTML = state.semicon.map(item => {
+                    const krwVal = Math.round(item.price * state.fxUsd);
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 반도체 메모리 웨이퍼" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">$${fmtNum(item.price, 2)}</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${item.unit === 'pt' ? '-' : fmtNum(krwVal) + ' 원'}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 4) 유가·나프타·석유화학 테이블
+            const petroBody = document.getElementById('petrochem-table-body');
+            if (petroBody) {
+                petroBody.innerHTML = state.petrochem.map(item => {
+                    const krwBase = Math.round(toKrw(item.price, item.currency));
+                    const krwSub = item.isOil
+                        ? `${fmtNum(Math.round(krwBase / 158.987))} 원/L`
+                        : `${fmtNum(Math.round(krwBase / 1000))} 원/kg`;
+                    const currSym = item.currency === 'CNY' ? '¥' : '$';
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 유가 나프타 원유 석유화학" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">${currSym}${fmtNum(item.price, item.price < 100 ? 2 : 1)}</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(krwBase)} 원</td>
+                            <td class="num-col">${krwSub}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 5) 고무 (천연고무·합성고무) 테이블
+            const rubberBody = document.getElementById('rubber-table-body');
+            if (rubberBody) {
+                rubberBody.innerHTML = state.rubber.map(item => {
+                    const krwTon = Math.round(item.price * state.fxUsd);
+                    const krwKg = Math.round(krwTon / 1000);
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 고무 천연고무 합성고무 타이어" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">$${fmtNum(item.price, 1)}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(krwTon)} 원</td>
+                            <td class="num-col">${fmtNum(krwKg)} 원</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 6) 제지·펄프·목재 테이블
+            const paperBody = document.getElementById('paper-table-body');
+            if (paperBody) {
+                paperBody.innerHTML = state.paper.map(item => {
+                    const krwVal = Math.round(toKrw(item.price, item.currency));
+                    const currSym = item.currency === 'CNY' ? '¥' : '$';
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 종이 제지 펄프 목재 합판" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">${currSym}${fmtNum(item.price, 1)}</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${fmtNum(krwVal)} 원/${item.unit}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 7) 유리·창호·건축마감재 테이블 (신설)
+            const glassBody = document.getElementById('glass-table-body');
+            if (glassBody) {
+                glassBody.innerHTML = state.glass.map(item => {
+                    const isKrw = item.priceKrw !== undefined;
+                    const baseDisplay = isKrw
+                        ? `${fmtNum(item.priceKrw)} 원`
+                        : `$${fmtNum(item.price, 2)}`;
+                    const krwConv = isKrw
+                        ? `${fmtNum(item.priceKrw)} 원/${item.unit}`
+                        : `${fmtNum(Math.round(item.price * state.fxUsd))} 원/${item.unit}`;
+                    const sel = state.selectedItemId === item.id ? 'row-selected' : '';
+                    return `
+                        <tr class="${sel}" data-search="${item.name} ${item.code} 유리 판유리 로이유리 강화유리 소다회 창호" onclick="selectChartItem('${item.id}')">
+                            <td><span class="item-code">${item.code}</span><strong>${item.name}</strong></td>
+                            <td class="num-col">${baseDisplay}</td>
+                            <td class="num-col">${item.unit}</td>
+                            <td class="num-col">${formatPctBadge(item.monthPct)}</td>
+                            <td class="num-col" style="color:var(--primary);">${krwConv}</td>
+                            <td class="note-col">${item.note}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 8) 국내 건설·철강자재 카드
+            const constGrid = document.getElementById('construction-cards-grid');
+            if (constGrid) {
+                constGrid.innerHTML = state.construction.map(item => {
+                    const sel = state.selectedItemId === item.id ? 'selected' : '';
+                    return `
+                        <div class="const-card ${sel}" data-search="${item.name} ${item.code} 건설 철강 철근 레미콘 시멘트" onclick="selectChartItem('${item.id}')">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <span class="item-code">${item.code} · ${item.badge}</span>
+                                ${formatPctBadge(item.monthPct)}
+                            </div>
+                            <div style="font-size:15px; font-weight:800; margin-bottom:6px;">${item.name}</div>
+                            <div style="font-size:21px; font-weight:800; color:var(--primary); margin-bottom:8px;">
+                                ${fmtNum(item.priceKrw)} <span style="font-size:13px; color:var(--text-muted); font-weight:600;">원 / ${item.unit}</span>
+                            </div>
+                            <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">${item.note}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         // =========================================================================
-        // 7. 발주 원가·단가 계산기 로직
+        // 7. 발주 원가·견적 계산기
         // =========================================================================
         function populateCalculatorSelect() {
             const sel = document.getElementById('calc-item-select');
             if (!sel) return;
-            const prevVal = sel.value;
-            const groups = [
-                { label: '🔩 비철금속', items: state.nonferrous },
-                { label: '⚡ 전선·케이블', items: state.cable },
-                { label: '💾 반도체·소재', items: state.semicon },
-                { label: '🛢️ 유가·나프타·유화', items: state.petrochem },
-                { label: '🛞 고무(천연·합성)', items: state.rubber },
-                { label: '📄 제지·펄프·목재', items: state.paper },
-                { label: '🏗️ 건설·철강자재', items: state.construction }
-            ];
-
-            sel.innerHTML = groups.map(g => `
-                <optgroup label="${g.label}">
-                    ${g.items.map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join('')}
-                </optgroup>
+            const prev = sel.value;
+            const all = getAllItemsFlat();
+            sel.innerHTML = all.map(item => `
+                <option value="${item.id}">[${item.cat}] ${item.name} (${item.unit})</option>
             `).join('');
-
-            if (prevVal) sel.value = prevVal;
-            calculateOrderCost();
+            if (prev) sel.value = prev;
         }
 
         function calculateOrderCost() {
@@ -2182,34 +2030,51 @@
             if (!sel || !sel.value) return;
             const item = findItemById(sel.value);
             const qty = Math.max(0, Number(document.getElementById('calc-qty').value) || 0);
-            const mode = document.getElementById('calc-unit-mode').value;
+            const unitMode = document.getElementById('calc-unit-mode').value;
             const markup = Number(document.getElementById('calc-markup').value) || 0;
 
-            let unitKrw = getKrwUnitPrice(item);
-            let unitLabel = item.unit;
+            let unitPriceKrw = toKrw(item.price, item.currency);
+            let appliedUnit = item.unit;
 
-            if (mode === 'kg' && (item.unit === '톤' || item.isBarrel)) {
-                if (item.isBarrel) {
-                    unitKrw = unitKrw / 158.987;
-                    unitLabel = 'L (리터)';
-                } else {
-                    unitKrw = unitKrw / 1000;
-                    unitLabel = 'kg';
+            if (unitMode === 'kg') {
+                if (item.unit === '톤') {
+                    unitPriceKrw = unitPriceKrw / 1000;
+                    appliedUnit = 'kg';
+                } else if (item.unit === '배럴') {
+                    unitPriceKrw = unitPriceKrw / 158.987;
+                    appliedUnit = 'L';
                 }
             }
 
-            const totalKrw = unitKrw * qty * (1 + markup / 100);
+            const subtotalKrw = unitPriceKrw * qty;
+            const totalKrw = subtotalKrw * (1 + markup / 100);
             const totalUsd = totalKrw / state.fxUsd;
 
             document.getElementById('calc-breakdown-text').textContent =
-                `기준단가: ${fmtNum(unitKrw)}원/${unitLabel} × ${fmtNum(qty, 2)}${unitLabel} × 할증(${markup}%) · 환율 ${fmtNum(state.fxUsd)}원 적용`;
-            document.getElementById('calc-total-krw').textContent = `${fmtNum(totalKrw)} 원`;
+                `${item.name} · 기준단가 ${fmtNum(Math.round(unitPriceKrw))}원/${appliedUnit} × ${fmtNum(qty, 2)}${appliedUnit} (할증 +${markup}%)`;
+            document.getElementById('calc-total-krw').textContent = `${fmtNum(Math.round(totalKrw))} 원`;
             document.getElementById('calc-total-usd').textContent = `$${fmtNum(totalUsd, 2)}`;
         }
 
         // =========================================================================
-        // 8. 검색, 환율 업데이트, 실시간 틱 시뮬레이션
+        // 8. 검색, 환율 업데이트, 실시간 틱 시뮬레이션 & 관리자 모드 전환
         // =========================================================================
+        function toggleAdminMode(forceOn) {
+            const isAdmin = typeof forceOn === 'boolean'
+                ? forceOn
+                : !document.body.classList.contains('admin-mode');
+            document.body.classList.toggle('admin-mode', isAdmin);
+            try {
+                if (isAdmin) {
+                    sessionStorage.setItem('material_admin_mode', '1');
+                    showToast('🔓 관리자 모드가 켜졌습니다. (저장·수정·공유 버튼 표시)');
+                } else {
+                    sessionStorage.removeItem('material_admin_mode');
+                    showToast('🔒 관리자 모드가 숨겨졌습니다.');
+                }
+            } catch (e) {}
+        }
+
         function scrollToSection(secId, btnEl) {
             document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
@@ -2238,7 +2103,6 @@
             if (liveTimer) clearInterval(liveTimer);
             liveTimer = setInterval(() => {
                 if (!state.isLive) return;
-                // 주요 국제 시세 미세 등락 시뮬레이션 (±0.12% 이내)
                 const groups = ['nonferrous', 'semicon', 'petrochem', 'rubber'];
                 const gName = groups[Math.floor(Math.random() * groups.length)];
                 const arr = state[gName];
@@ -2255,7 +2119,7 @@
             if (btn) {
                 btn.textContent = state.isLive ? '⏸ 틱 일시정지' : '▶ 틱 재개';
             }
-            showToast(state.isLive ? '실시간 시세 틱 변동을 재개합니다.' : '실시간 틱 변동을 일시정지했습니다.');
+            showToast(state.isLive ? '실시간 시세 틱 변동을 재개합니다.' : '실시간 시세 틱 변동을 일시정지했습니다.');
         }
 
         function refreshAllViews() {
@@ -2307,7 +2171,7 @@
             });
             applyPriceMap(priceMap);
             try {
-                localStorage.setItem('material_dashboard_custom_v1', JSON.stringify({
+                localStorage.setItem('material_dashboard_custom_v2', JSON.stringify({
                     fxUsd: state.fxUsd,
                     fxCny: state.fxCny,
                     prices: priceMap
@@ -2329,6 +2193,12 @@
                     if (priceMap[item.id] !== undefined) item.priceKrw = Number(priceMap[item.id]);
                 });
             });
+            state.glass.forEach(item => {
+                if (priceMap[item.id] !== undefined) {
+                    if (item.priceKrw !== undefined) item.priceKrw = Number(priceMap[item.id]);
+                    else item.price = Number(priceMap[item.id]);
+                }
+            });
         }
 
         function resetToDefaultPrices() {
@@ -2338,7 +2208,7 @@
             document.getElementById('fx-usd').value = state.fxUsd;
             document.getElementById('fx-cny').value = state.fxCny;
             try {
-                localStorage.removeItem('material_dashboard_custom_v1');
+                localStorage.removeItem('material_dashboard_custom_v2');
             } catch (e) {}
             closeEditModal();
             refreshAllViews();
@@ -2356,6 +2226,9 @@
             ['cable', 'construction'].forEach(g => {
                 state[g].forEach(i => { p[i.id] = i.priceKrw; });
             });
+            state.glass.forEach(i => {
+                p[i.id] = i.priceKrw !== undefined ? i.priceKrw : i.price;
+            });
             return p;
         }
 
@@ -2371,14 +2244,14 @@
                 prices: buildCurrentPriceMap()
             });
 
-            // 동적 DOM 잔여물을 비운 깨끗한 HTML 구조 복제
             const cleanBody = document.body.cloneNode(true);
+            cleanBody.classList.remove('admin-mode');
             [
                 'ticker-track', 'kpi-grid', 'chart-quick-pills', 'svg-chart-container',
                 'monitor-content', 'nonferrous-table-body', 'cable-table-body',
                 'semicon-table-body', 'petrochem-table-body', 'rubber-table-body',
-                'paper-table-body', 'construction-cards-grid', 'calc-item-select',
-                'edit-modal-body', 'toast-container'
+                'paper-table-body', 'glass-table-body', 'construction-cards-grid',
+                'calc-item-select', 'edit-modal-body', 'toast-container'
             ].forEach(id => {
                 const el = cleanBody.querySelector('#' + id);
                 if (el) el.innerHTML = '';
@@ -2395,7 +2268,7 @@
                 '<head>',
                 '<meta charset="UTF-8">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
-                '<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무 시황 대시보드</title>',
+                '<title>실시간 종합 자재·비철·전선·반도체·유가·나프타·제지·고무·유리 시황 대시보드</title>',
                 `<style>${styleContent}</style>`,
                 '</head>',
                 '<body>',
@@ -2415,7 +2288,7 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('깃허브 업로드용 index.html 파일이 깨짐 없이 저장되었습니다!');
+            showToast('깃허브 업로드용 index.html 파일이 저장되었습니다! (방문자에게는 저장 버튼 숨김 적용)');
         }
 
         function openShareModal() {
@@ -2453,7 +2326,6 @@
         // 11. 초기 상태 로드 및 부팅
         // =========================================================================
         function loadInitialState() {
-            // 0) 다운로드 파일에 내장된 프리셋 확인
             if (window.__PRESET_STATE__) {
                 try {
                     const p = window.__PRESET_STATE__;
@@ -2463,9 +2335,11 @@
                 } catch (e) {}
             }
 
-            // 1) URL 파라미터 우선 확인
             try {
                 const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') === '1' || sessionStorage.getItem('material_admin_mode') === '1') {
+                    document.body.classList.add('admin-mode');
+                }
                 const d = params.get('d');
                 if (d) {
                     const decoded = JSON.parse(decodeURIComponent(atob(d)));
@@ -2473,8 +2347,7 @@
                     if (decoded.c) state.fxCny = Number(decoded.c);
                     if (decoded.p) applyPriceMap(decoded.p);
                 } else {
-                    // 2) 로컬스토리지 저장값 확인
-                    const saved = localStorage.getItem('material_dashboard_custom_v1');
+                    const saved = localStorage.getItem('material_dashboard_custom_v2');
                     if (saved) {
                         const parsed = JSON.parse(saved);
                         if (parsed.fxUsd) state.fxUsd = Number(parsed.fxUsd);
@@ -2496,6 +2369,7 @@
             populateCalculatorSelect();
             refreshAllViews();
             startLiveSimulation();
+            window.addEventListener('resize', renderChart);
         }
 
         if (document.readyState === 'loading') {
